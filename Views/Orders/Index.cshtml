@@ -1,0 +1,138 @@
+﻿@model DailyMart.ViewModels.OrderIndexViewModel
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-success mb-2">
+            <i class="bi bi-bag-check"></i> Grocery Orders
+        </span>
+        <h1 class="section-title mb-1">My Orders</h1>
+        <p class="text-muted mb-0">
+            Track packing, delivery schedule, payment, and order status.
+        </p>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-dm-primary">
+        <i class="bi bi-basket3"></i> Shop More
+    </a>
+</div>
+
+<section class="dm-card p-3 mb-4">
+    <div class="d-flex gap-2 overflow-auto">
+        <a asp-controller="Orders"
+           asp-action="Index"
+           class="btn @(string.IsNullOrWhiteSpace(Model.Status)
+                        ? "btn-dm-primary"
+                        : "btn-dm-outline") flex-shrink-0">
+            All Orders
+        </a>
+
+        @foreach (var status in Enum.GetValues<DailyMart.Models.OrderStatus>())
+        {
+            <a asp-controller="Orders"
+               asp-action="Index"
+               asp-route-status="@status"
+               class="btn @(Model.Status == status.ToString()
+                            ? "btn-dm-primary"
+                            : "btn-dm-outline") flex-shrink-0">
+                @status
+            </a>
+        }
+    </div>
+</section>
+
+@if (!Model.Orders.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-bag display-3 text-success"></i>
+        <h2 class="fw-bold mt-3">No orders found</h2>
+        <p class="text-muted">
+            Your grocery orders will appear here after checkout.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-primary btn-lg">
+            <i class="bi bi-shop"></i> Start Shopping
+        </a>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var order in Model.Orders)
+        {
+            var statusClass = order.Status switch
+            {
+                DailyMart.Models.OrderStatus.Pending => "bg-warning text-dark",
+                DailyMart.Models.OrderStatus.Confirmed => "bg-info text-dark",
+                DailyMart.Models.OrderStatus.Packing => "bg-primary",
+                DailyMart.Models.OrderStatus.Packed => "bg-secondary",
+                DailyMart.Models.OrderStatus.OutForDelivery => "bg-dark",
+                DailyMart.Models.OrderStatus.Delivered => "bg-success",
+                DailyMart.Models.OrderStatus.Cancelled => "bg-danger",
+                _ => "bg-secondary"
+            };
+
+            <article class="dm-card p-4">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-4">
+                        <small class="text-muted">Order Number</small>
+                        <h4 class="fw-bold mb-1">@order.OrderNumber</h4>
+                        <small class="text-muted">
+                            Placed @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        </small>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <small class="text-muted d-block">Delivery</small>
+                        <strong>
+                            @order.DeliveryDate.ToString("dd MMM yyyy")
+                        </strong>
+                        <br />
+                        <span class="badge bg-light text-success border">
+                            <i class="bi bi-clock"></i> @order.DeliverySlot
+                        </span>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <small class="text-muted d-block">Items</small>
+                        <strong>
+                            @order.Items.Sum(item => item.Quantity)
+                        </strong>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <small class="text-muted d-block">Total</small>
+                        <strong class="text-success">
+                            Rs. @order.TotalAmount.ToString("N0")
+                        </strong>
+                        <br />
+                        <small>
+                            @(order.Payment?.Method.ToString() ?? "CashOnDelivery")
+                            |
+                            @(order.Payment?.Status.ToString() ?? "Pending")
+                        </small>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2 text-lg-end">
+                        <span class="badge @statusClass mb-2">
+                            @order.Status
+                        </span>
+                        <br />
+                        <a asp-controller="Orders"
+                           asp-action="Details"
+                           asp-route-id="@order.Id"
+                           class="btn btn-dm-outline btn-sm">
+                            Track Order <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

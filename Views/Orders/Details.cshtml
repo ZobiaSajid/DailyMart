@@ -1,0 +1,308 @@
+﻿@model DailyMart.ViewModels.OrderDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Order {Model.Order.OrderNumber}";
+    var order = Model.Order;
+
+    var statusClass = order.Status switch
+    {
+        DailyMart.Models.OrderStatus.Pending => "bg-warning text-dark",
+        DailyMart.Models.OrderStatus.Confirmed => "bg-info text-dark",
+        DailyMart.Models.OrderStatus.Packing => "bg-primary",
+        DailyMart.Models.OrderStatus.Packed => "bg-secondary",
+        DailyMart.Models.OrderStatus.OutForDelivery => "bg-dark",
+        DailyMart.Models.OrderStatus.Delivered => "bg-success",
+        DailyMart.Models.OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    var progress = order.Status switch
+    {
+        DailyMart.Models.OrderStatus.Pending => 12,
+        DailyMart.Models.OrderStatus.Confirmed => 28,
+        DailyMart.Models.OrderStatus.Packing => 45,
+        DailyMart.Models.OrderStatus.Packed => 62,
+        DailyMart.Models.OrderStatus.OutForDelivery => 82,
+        DailyMart.Models.OrderStatus.Delivered => 100,
+        DailyMart.Models.OrderStatus.Cancelled => 100,
+        _ => 0
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-success mb-2">
+            <i class="bi bi-truck"></i> Order Tracking
+        </span>
+        <h1 class="section-title mb-1">@order.OrderNumber</h1>
+        <p class="text-muted mb-0">
+            Placed @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+        </p>
+    </div>
+
+    <a asp-controller="Orders"
+       asp-action="Index"
+       class="btn btn-dm-outline">
+        <i class="bi bi-arrow-left"></i> Back to My Orders
+    </a>
+</div>
+
+<section class="dm-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="fw-bold mb-0">Delivery Progress</h3>
+        <span class="badge @statusClass fs-6">@order.Status</span>
+    </div>
+
+    <div class="progress free-delivery-progress mb-3"
+         role="progressbar"
+         aria-valuenow="@progress"
+         aria-valuemin="0"
+         aria-valuemax="100">
+        <div class="progress-bar @(order.Status == DailyMart.Models.OrderStatus.Cancelled ? "bg-danger" : "")"
+             style="width: @progress%">
+        </div>
+    </div>
+
+    <div class="row text-center small g-2">
+        <div class="col">
+            <i class="bi bi-receipt d-block fs-4 text-success"></i>
+            Pending
+        </div>
+        <div class="col">
+            <i class="bi bi-check-circle d-block fs-4 text-success"></i>
+            Confirmed
+        </div>
+        <div class="col">
+            <i class="bi bi-box-seam d-block fs-4 text-success"></i>
+            Packing
+        </div>
+        <div class="col">
+            <i class="bi bi-bag-check d-block fs-4 text-success"></i>
+            Packed
+        </div>
+        <div class="col">
+            <i class="bi bi-truck d-block fs-4 text-success"></i>
+            Out for Delivery
+        </div>
+        <div class="col">
+            <i class="bi bi-house-check d-block fs-4 text-success"></i>
+            Delivered
+        </div>
+    </div>
+
+    @if (order.Status == DailyMart.Models.OrderStatus.Cancelled)
+    {
+        <div class="alert alert-danger rounded-4 mt-3 mb-0">
+            <i class="bi bi-x-circle-fill me-2"></i>
+            This order was cancelled
+            @if (order.CancelledAt.HasValue)
+            {
+                <span>
+                    on @order.CancelledAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+            }
+            .
+        </div>
+    }
+</section>
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-8">
+        <section class="dm-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-basket3 text-success"></i>
+                Ordered Groceries
+            </h3>
+
+            <div class="d-grid gap-3">
+                @foreach (var item in order.Items)
+                {
+                    <article class="border rounded-4 p-3 bg-white">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <img src="@(string.IsNullOrWhiteSpace(item.ProductImageUrl)
+                                            ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80"
+                                            : item.ProductImageUrl)"
+                                     alt="@item.ProductName"
+                                     class="img-fluid rounded-4 w-100"
+                                     style="height: 125px; object-fit: cover;" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-1">@item.ProductName</h5>
+                                <small class="text-muted">
+                                    SKU: @item.ProductSku |
+                                    @item.Quantity x @item.UnitLabel
+                                </small>
+                                <br />
+                                <small class="text-success">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                    @item.SubstitutionPreference
+                                </small>
+
+                                @if (!string.IsNullOrWhiteSpace(item.CustomerNote))
+                                {
+                                    <p class="small text-muted mb-0 mt-1">
+                                        <i class="bi bi-chat-left-text"></i>
+                                        @item.CustomerNote
+                                    </p>
+                                }
+                            </div>
+
+                            <div class="col-md-3 text-md-end">
+                                <strong class="product-price">
+                                    Rs. @item.LineTotal.ToString("N0")
+                                </strong>
+                                <br />
+                                <small class="text-muted">
+                                    Rs. @item.UnitPrice.ToString("N0") each
+                                </small>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="dm-card p-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-geo-alt text-success"></i>
+                Delivery Address
+            </h3>
+
+            <p class="mb-1">
+                <strong>@order.CustomerName</strong>
+            </p>
+            <p class="text-muted mb-1">
+                @order.DeliveryAddressLine1
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryAddressLine2))
+                {
+                    <span>, @order.DeliveryAddressLine2</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(order.Area))
+                {
+                    <span>, @order.Area</span>
+                }
+                , @order.City, @order.Province
+                @if (!string.IsNullOrWhiteSpace(order.PostalCode))
+                {
+                    <span> @order.PostalCode</span>
+                }
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(order.Landmark))
+            {
+                <p class="mb-1">
+                    <i class="bi bi-pin-map"></i>
+                    Landmark: @order.Landmark
+                </p>
+            }
+
+            <p class="mb-1">
+                <i class="bi bi-telephone"></i> @order.CustomerPhone
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(order.DeliveryInstructions))
+            {
+                <p class="mb-1">
+                    <i class="bi bi-info-circle"></i>
+                    @order.DeliveryInstructions
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(order.CustomerNotes))
+            {
+                <p class="mb-0">
+                    <i class="bi bi-chat-left-text"></i>
+                    @order.CustomerNotes
+                </p>
+            }
+        </section>
+    </section>
+
+    <aside class="col-lg-4">
+        <section class="dm-card p-4 sticky-top" style="top: 120px;">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-receipt text-success"></i>
+                Payment Summary
+            </h3>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery Date</span>
+                <strong>@order.DeliveryDate.ToString("dd MMM yyyy")</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Delivery Slot</span>
+                <strong>@order.DeliverySlot</strong>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <strong>Rs. @order.Subtotal.ToString("N0")</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Packing Fee</span>
+                <strong>Rs. @order.PackingFee.ToString("N0")</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery Fee</span>
+                @if (order.DeliveryFee == 0)
+                {
+                    <strong class="text-success">FREE</strong>
+                }
+                else
+                {
+                    <strong>Rs. @order.DeliveryFee.ToString("N0")</strong>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Discount</span>
+                <strong>Rs. @order.Discount.ToString("N0")</strong>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between fs-5 mb-3">
+                <strong>Total</strong>
+                <strong class="text-success">
+                    Rs. @order.TotalAmount.ToString("N0")
+                </strong>
+            </div>
+
+            <div class="alert alert-success rounded-4">
+                <i class="bi bi-cash-coin me-2"></i>
+                <strong>Cash on Delivery</strong>
+                <br />
+                Payment status:
+                @(order.Payment?.Status.ToString() ?? "Pending")
+            </div>
+
+            @if (order.Status is DailyMart.Models.OrderStatus.Pending
+                 or DailyMart.Models.OrderStatus.Confirmed)
+            {
+                <form asp-controller="Orders"
+                      asp-action="Cancel"
+                      asp-route-id="@order.Id"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    <button type="submit"
+                            class="btn btn-outline-danger rounded-pill w-100">
+                        <i class="bi bi-x-circle"></i> Cancel Order
+                    </button>
+                </form>
+            }
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="btn btn-dm-primary w-100 mt-2">
+                <i class="bi bi-basket3"></i> Shop Again
+            </a>
+        </section>
+    </aside>
+</div>

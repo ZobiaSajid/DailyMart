@@ -54,14 +54,37 @@ public class Order
     public string Phone { get; set; } = string.Empty;
 
     [Required]
+    [Phone]
+    [StringLength(30)]
+    public string CustomerPhone { get; set; } = string.Empty;
+
+    [Required]
     [StringLength(500)]
     public string DeliveryAddress { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(250)]
+    public string DeliveryAddressLine1 { get; set; } = string.Empty;
+
+    [StringLength(250)]
+    public string? DeliveryAddressLine2 { get; set; }
 
     [StringLength(100)]
     public string? Area { get; set; }
 
     [StringLength(150)]
     public string? Landmark { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    public string City { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100)]
+    public string Province { get; set; } = string.Empty;
+
+    [StringLength(20)]
+    public string? PostalCode { get; set; }
 
     public DateTime DeliveryDate { get; set; }
 
