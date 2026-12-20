@@ -1,0 +1,332 @@
+﻿@model DailyMart.ViewModels.ShopViewModel
+
+@{
+    ViewData["Title"] = Model.DealsOnly ? "Daily Deals" : "Shop Groceries";
+}
+
+<section class="dm-hero p-4 p-lg-5 mb-4">
+    <span class="dm-hero-badge mb-3">
+        <i class="bi bi-basket3 text-success"></i>
+        Fresh groceries, daily essentials
+    </span>
+
+    <h1 class="section-title display-5">
+        @(Model.DealsOnly ? "Today's Daily Deals" : "Shop Fresh Groceries")
+    </h1>
+
+    <p class="lead text-muted mb-0">
+        Search by product, choose a category, and filter fresh,
+        organic, local, or discounted groceries.
+    </p>
+</section>
+
+<div class="d-flex gap-2 overflow-auto pb-3 mb-3">
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn @(string.IsNullOrWhiteSpace(Model.Category)
+                    ? "btn-dm-primary"
+                    : "btn-dm-outline") flex-shrink-0">
+        <i class="bi bi-grid"></i> All Groceries
+    </a>
+
+    @foreach (var category in Model.Categories)
+    {
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-category="@category.Slug"
+           class="btn @(Model.Category == category.Slug
+                        ? "btn-dm-primary"
+                        : "btn-dm-outline") flex-shrink-0">
+            <i class="@(category.IconClass ?? "bi bi-basket")"></i>
+            @category.Name
+        </a>
+    }
+</div>
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <form asp-controller="Shop"
+              asp-action="Index"
+              method="get"
+              class="dm-card p-4 sticky-top"
+              style="top: 120px;">
+            <h4 class="fw-bold mb-3">
+                <i class="bi bi-funnel text-success"></i> Filters
+            </h4>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="search">
+                    Search
+                </label>
+                <div class="input-group">
+                    <input id="search"
+                           name="search"
+                           value="@Model.Search"
+                           class="form-control"
+                           placeholder="Milk, eggs, rice..." />
+                    <button class="btn btn-success" type="submit" aria-label="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="category">
+                    Category
+                </label>
+                <select id="category" name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Slug"
+                                selected="@(Model.Category == category.Slug)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold" for="minPrice">
+                        Min Price
+                    </label>
+                    <input id="minPrice"
+                           name="minPrice"
+                           type="number"
+                           min="0"
+                           step="1"
+                           value="@Model.MinPrice"
+                           class="form-control"
+                           placeholder="0" />
+                </div>
+
+                <div class="col-6">
+                    <label class="form-label fw-semibold" for="maxPrice">
+                        Max Price
+                    </label>
+                    <input id="maxPrice"
+                           name="maxPrice"
+                           type="number"
+                           min="0"
+                           step="1"
+                           value="@Model.MaxPrice"
+                           class="form-control"
+                           placeholder="5000" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="sort">
+                    Sort By
+                </label>
+                <select id="sort" name="sort" class="form-select">
+                    <option value="featured" selected="@(Model.Sort == "featured")">
+                        Featured
+                    </option>
+                    <option value="newest" selected="@(Model.Sort == "newest")">
+                        Newest
+                    </option>
+                    <option value="price-low" selected="@(Model.Sort == "price-low")">
+                        Price: Low to High
+                    </option>
+                    <option value="price-high" selected="@(Model.Sort == "price-high")">
+                        Price: High to Low
+                    </option>
+                    <option value="name" selected="@(Model.Sort == "name")">
+                        Name A-Z
+                    </option>
+                    <option value="expiry" selected="@(Model.Sort == "expiry")">
+                        Nearest Expiry
+                    </option>
+                </select>
+            </div>
+
+            <div class="d-grid gap-2 mb-4">
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="dealsOnly"
+                           name="dealsOnly"
+                           value="true"
+                           checked="@Model.DealsOnly" />
+                    <label class="form-check-label" for="dealsOnly">
+                        <i class="bi bi-lightning-charge text-warning"></i>
+                        Daily deals only
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="freshOnly"
+                           name="freshOnly"
+                           value="true"
+                           checked="@Model.FreshOnly" />
+                    <label class="form-check-label" for="freshOnly">
+                        <i class="bi bi-leaf text-success"></i>
+                        Fresh items only
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="organicOnly"
+                           name="organicOnly"
+                           value="true"
+                           checked="@Model.OrganicOnly" />
+                    <label class="form-check-label" for="organicOnly">
+                        <i class="bi bi-patch-check text-success"></i>
+                        Organic only
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="localOnly"
+                           name="localOnly"
+                           value="true"
+                           checked="@Model.LocalOnly" />
+                    <label class="form-check-label" for="localOnly">
+                        <i class="bi bi-geo-alt text-success"></i>
+                        Local products only
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="inStockOnly"
+                           name="inStockOnly"
+                           value="true"
+                           checked="@Model.InStockOnly" />
+                    <label class="form-check-label" for="inStockOnly">
+                        <i class="bi bi-check-circle text-success"></i>
+                        In stock only
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-dm-primary w-100 mb-2">
+                <i class="bi bi-funnel-fill"></i> Apply Filters
+            </button>
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="btn btn-outline-secondary rounded-pill w-100">
+                <i class="bi bi-arrow-counterclockwise"></i> Clear Filters
+            </a>
+        </form>
+    </aside>
+
+    <section class="col-lg-9">
+        <div class="dm-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+                <i class="bi bi-basket text-success"></i>
+                <strong>@Model.TotalProducts</strong> groceries found
+            </span>
+
+            <span class="text-muted">
+                Page @Model.Page of @Model.TotalPages
+            </span>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <div class="row g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-sm-6 col-xl-4">
+                        <partial name="_ProductCard" model="product" />
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="dm-card p-5 text-center">
+                <i class="bi bi-search display-4 text-success"></i>
+                <h3 class="fw-bold mt-3">No groceries found</h3>
+                <p class="text-muted">
+                    Try another search or clear the selected filters.
+                </p>
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-dm-primary">
+                    View All Groceries
+                </a>
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-5" aria-label="Shop pages">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Shop"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-category="@Model.Category"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-minPrice="@Model.MinPrice"
+                           asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-inStockOnly="@Model.InStockOnly"
+                           asp-route-dealsOnly="@Model.DealsOnly"
+                           asp-route-freshOnly="@Model.FreshOnly"
+                           asp-route-organicOnly="@Model.OrganicOnly"
+                           asp-route-localOnly="@Model.LocalOnly"
+                           asp-route-page="@(Model.Page - 1)">
+                            Previous
+                        </a>
+                    </li>
+
+                    @for (var pageNumber = 1;
+                          pageNumber <= Model.TotalPages;
+                          pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-controller="Shop"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-category="@Model.Category"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-minPrice="@Model.MinPrice"
+                               asp-route-maxPrice="@Model.MaxPrice"
+                               asp-route-inStockOnly="@Model.InStockOnly"
+                               asp-route-dealsOnly="@Model.DealsOnly"
+                               asp-route-freshOnly="@Model.FreshOnly"
+                               asp-route-organicOnly="@Model.OrganicOnly"
+                               asp-route-localOnly="@Model.LocalOnly"
+                               asp-route-page="@pageNumber">
+                                @pageNumber
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Shop"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-category="@Model.Category"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-minPrice="@Model.MinPrice"
+                           asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-inStockOnly="@Model.InStockOnly"
+                           asp-route-dealsOnly="@Model.DealsOnly"
+                           asp-route-freshOnly="@Model.FreshOnly"
+                           asp-route-organicOnly="@Model.OrganicOnly"
+                           asp-route-localOnly="@Model.LocalOnly"
+                           asp-route-page="@(Model.Page + 1)">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </section>
+</div>

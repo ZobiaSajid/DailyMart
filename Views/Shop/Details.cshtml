@@ -1,0 +1,551 @@
+﻿@model DailyMart.ViewModels.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var product = Model.Product;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop" asp-action="Index">Shop</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop"
+               asp-action="Index"
+               asp-route-category="@product.Category.Slug">
+                @product.Category.Name
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            @product.Name
+        </li>
+    </ol>
+</nav>
+
+<section class="dm-card p-4 p-lg-5 mb-5">
+    <div class="row g-5 align-items-start">
+        <div class="col-lg-6">
+            <div class="position-relative">
+                <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl)
+                            ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80"
+                            : product.ImageUrl)"
+                     alt="@product.Name"
+                     class="img-fluid rounded-5 w-100"
+                     style="height: 520px; object-fit: cover;" />
+
+                <div class="product-badge d-flex flex-column align-items-start gap-1">
+                    @if (product.IsDailyDeal)
+                    {
+                        <span class="badge deal-badge fs-6">
+                            <i class="bi bi-lightning-charge-fill"></i> Daily Deal
+                        </span>
+                    }
+
+                    @if (product.IsOrganic)
+                    {
+                        <span class="badge organic-badge fs-6">
+                            <i class="bi bi-patch-check-fill"></i> Organic
+                        </span>
+                    }
+
+                    @if (product.IsLocal)
+                    {
+                        <span class="badge bg-success fs-6">
+                            <i class="bi bi-geo-alt-fill"></i> Local Product
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-success border">
+                    <i class="@(product.Category.IconClass ?? "bi bi-basket")"></i>
+                    @product.Category.Name
+                </span>
+                <span class="product-unit">
+                    <i class="bi bi-box"></i> @product.UnitLabel
+                </span>
+                <span class="badge bg-warning text-dark">
+                    <i class="bi bi-leaf"></i> @product.Freshness
+                </span>
+            </div>
+
+            <h1 class="section-title display-6">@product.Name</h1>
+
+            <p class="text-muted">
+                SKU: <strong>@product.Sku</strong>
+                @if (!string.IsNullOrWhiteSpace(product.Brand))
+                {
+                    <span> | Brand: <strong>@product.Brand</strong></span>
+                }
+            </p>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                <span class="text-warning fs-5">
+                    @for (var star = 1; star <= 5; star++)
+                    {
+                        <i class="bi @(star <= Math.Round(Model.AverageRating)
+                                      ? "bi-star-fill"
+                                      : "bi-star")"></i>
+                }
+            </span>
+            <span>
+                <strong>@Model.AverageRating.ToString("0.0")</strong>
+                (@Model.Reviews.Count reviews)
+            </span>
+            <span class="text-success">
+                <i class="bi bi-leaf-fill"></i>
+                Freshness @Model.AverageFreshnessRating.ToString("0.0")/5
+            </span>
+        </div>
+
+        <p class="lead">@product.ShortDescription</p>
+        <p class="text-muted">@product.Description</p>
+
+        <div class="d-flex align-items-end gap-3 my-4">
+            <span class="display-6 fw-bold text-success">
+                Rs. @product.SellingPrice.ToString("N0")
+            </span>
+
+            @if (product.DiscountPrice.HasValue)
+            {
+                <span class="product-old-price fs-5">
+                    Rs. @product.Price.ToString("N0")
+                </span>
+                <span class="badge bg-danger">
+                    Save Rs. @((product.Price - product.SellingPrice).ToString("N0"))
+                </span>
+            }
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="dm-stat h-100">
+                    <small>Availability</small>
+                    <strong>
+                        @if (product.IsInStock && !product.IsExpired)
+                        {
+                            <span class="text-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                                In stock (@product.StockQuantity)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Out of stock
+                            </span>
+                        }
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="dm-stat h-100">
+                    <small>Pack Size</small>
+                    <strong>
+                        <i class="bi bi-box-seam"></i>
+                        @(product.PackSize ?? product.UnitLabel)
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="dm-stat h-100">
+                    <small>Expiry Date</small>
+                    <strong>
+                        <i class="bi bi-calendar-event"></i>
+                        @(product.ExpiryDate?.ToString("dd MMM yyyy") ??
+                          "No expiry date")
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="dm-stat h-100">
+                    <small>Order Quantity</small>
+                    <strong>
+                        Min @product.MinimumOrderQuantity |
+                        Max @product.MaximumOrderQuantity
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="detailsQuantity">
+                Quantity
+            </label>
+
+            <div class="quantity-control">
+                <button type="button"
+                        onclick="changeDetailsQuantity(-1)"
+                        aria-label="Decrease quantity">
+                    −
+                </button>
+                <input id="detailsQuantity"
+                       type="number"
+                       value="@product.MinimumOrderQuantity"
+                       min="@product.MinimumOrderQuantity"
+                       max="@Math.Min(product.StockQuantity, product.MaximumOrderQuantity)"
+                       onchange="syncDetailsQuantity()" />
+                <button type="button"
+                        onclick="changeDetailsQuantity(1)"
+                        aria-label="Increase quantity">
+                    +
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="substitutionPreference">
+                    If this item is unavailable
+                </label>
+                <select id="substitutionPreference"
+                        class="form-select"
+                        onchange="syncDetailsQuantity()">
+                    <option value="0">Allow similar product</option>
+                    <option value="1">Call before substitution</option>
+                    <option value="2">Do not substitute</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="customerNote">
+                    Note for packing team
+                </label>
+                <input id="customerNote"
+                       class="form-control"
+                       maxlength="300"
+                       placeholder="Example: Choose ripe bananas"
+                       oninput="syncDetailsQuantity()" />
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <form asp-controller="Checkout"
+                  asp-action="BuyNow"
+                  method="post">
+                <input type="hidden" name="productId" value="@product.Id" />
+                <input type="hidden"
+                       name="quantity"
+                       id="buyNowQuantity"
+                       value="@product.MinimumOrderQuantity" />
+                <input type="hidden"
+                       name="substitutionPreference"
+                       id="buyNowSubstitution"
+                       value="0" />
+                <input type="hidden"
+                       name="customerNote"
+                       id="buyNowNote" />
+                <button type="submit"
+                        class="btn btn-dm-orange btn-lg w-100"
+                        disabled="@(!product.IsInStock || product.IsExpired)">
+                    <i class="bi bi-lightning-charge-fill"></i> Buy Now
+                </button>
+            </form>
+
+            <div class="d-flex gap-2">
+                <form asp-controller="Cart"
+                      asp-action="Add"
+                      method="post"
+                      class="flex-grow-1">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           id="cartQuantity"
+                           value="@product.MinimumOrderQuantity" />
+                    <input type="hidden"
+                           name="substitutionPreference"
+                           id="cartSubstitution"
+                           value="0" />
+                    <input type="hidden"
+                           name="customerNote"
+                           id="cartNote" />
+                    <button type="submit"
+                            class="btn btn-dm-primary btn-lg w-100"
+                            disabled="@(!product.IsInStock || product.IsExpired)">
+                        <i class="bi bi-basket3"></i> Add to Basket
+                    </button>
+                </form>
+
+                <form asp-controller="Wishlist"
+                      asp-action="Add"
+                      method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <button type="submit"
+                            class="btn btn-outline-danger btn-lg rounded-pill"
+                            title="Add to wishlist">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </form>
+
+                <form asp-controller="WeeklyList"
+                      asp-action="AddProduct"
+                      method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           id="weeklyQuantity"
+                           value="@product.MinimumOrderQuantity" />
+                    <button type="submit"
+                            class="btn btn-outline-success btn-lg rounded-pill"
+                            title="Add to weekly grocery list">
+                        <i class="bi bi-list-check"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="alert alert-success rounded-4 mt-4 mb-0">
+            <i class="bi bi-truck me-2"></i>
+            Choose Morning, Afternoon, Evening, or Night delivery
+            during checkout. Cash on Delivery is available.
+        </div>
+    </div>
+</div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="dm-feature">
+            <div class="dm-feature-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <h4 class="fw-bold">Storage Instructions</h4>
+            <p class="text-muted mb-0">
+                @(product.StorageInstructions ??
+                  "Store in a cool and dry place.")
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dm-feature">
+            <div class="dm-feature-icon">
+                <i class="bi bi-clipboard2-pulse"></i>
+            </div>
+            <h4 class="fw-bold">Nutrition Information</h4>
+            <p class="text-muted mb-0">
+                @(product.NutritionInformation ??
+                  "Nutrition information is not available for this product.")
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dm-feature">
+            <div class="dm-feature-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h4 class="fw-bold">Freshness Promise</h4>
+            <p class="text-muted mb-0">
+                DailyMart checks expiry dates and packing quality before
+                every grocery order leaves the store.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="dm-card p-4 p-lg-5 mb-5">
+    <h2 class="section-title mb-4">
+        <i class="bi bi-star-fill text-warning"></i>
+        Customer Reviews
+    </h2>
+
+    @if (Model.Reviews.Any())
+    {
+        <div class="d-grid gap-3 mb-4">
+            @foreach (var review in Model.Reviews)
+            {
+                <article class="border rounded-4 p-3 bg-white">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <strong>@review.User.FullName</strong>
+                        <small class="text-muted">
+                            @review.CreatedAt.ToString("dd MMM yyyy")
+                        </small>
+                    </div>
+
+                    <div class="text-warning my-1">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            <i class="bi @(star <= review.Rating
+                                          ? "bi-star-fill"
+                                          : "bi-star")"></i>
+                    }
+                </div>
+
+                <div class="small text-success mb-2">
+                    <i class="bi bi-leaf-fill"></i>
+                    Freshness rating: @review.FreshnessRating/5
+                </div>
+
+                <h5 class="fw-bold">@review.Title</h5>
+                <p class="text-muted mb-0">@review.Comment</p>
+            </article>
+        }
+    </div>
+}
+    else
+{
+    <p class="text-muted">
+        No approved reviews yet. Customers can review this product
+        after delivery.
+    </p>
+}
+
+@if (Model.CanReview)
+{
+    <hr />
+
+    <h3 class="fw-bold mt-4">Write a Review</h3>
+
+    <form asp-controller="Reviews"
+          asp-action="Create"
+          method="post"
+          class="row g-3">
+        <input type="hidden" name="productId" value="@product.Id" />
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="rating">
+                Product Rating
+            </label>
+            <select id="rating" name="rating" class="form-select" required>
+                <option value="">Select rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="freshnessRating">
+                Freshness Rating
+            </label>
+            <select id="freshnessRating"
+                    name="freshnessRating"
+                    class="form-select"
+                    required>
+                <option value="">Select freshness</option>
+                <option value="5">5 - Very Fresh</option>
+                <option value="4">4 - Fresh</option>
+                <option value="3">3 - Acceptable</option>
+                <option value="2">2 - Not Very Fresh</option>
+                <option value="1">1 - Poor Freshness</option>
+            </select>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold" for="title">
+                Review Title
+            </label>
+            <input id="title"
+                   name="title"
+                   class="form-control"
+                   maxlength="120"
+                   required />
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold" for="comment">
+                Your Review
+            </label>
+            <textarea id="comment"
+                      name="comment"
+                      class="form-control"
+                      rows="4"
+                      maxlength="1000"
+                      required></textarea>
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-dm-primary">
+                <i class="bi bi-send"></i> Submit Review
+            </button>
+        </div>
+    </form>
+}
+else if (Model.HasReviewed)
+{
+    <div class="alert alert-success rounded-4 mb-0">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        You have already reviewed this product.
+    </div>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="alert alert-light border rounded-4 mb-0">
+        <i class="bi bi-info-circle me-2"></i>
+        Reviews are available after this product is delivered to you.
+    </div>
+}
+</section>
+
+@if (Model.RelatedProducts.Any())
+{
+    <section>
+        <h2 class="section-title mb-3">You May Also Need</h2>
+
+        <div class="row g-4">
+            @foreach (var relatedProduct in Model.RelatedProducts)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+                    <partial name="_ProductCard" model="relatedProduct" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function syncDetailsQuantity() {
+            const quantityInput = document.getElementById('detailsQuantity');
+            let quantity = parseInt(quantityInput.value || '1', 10);
+            const min = parseInt(quantityInput.min || '1', 10);
+            const max = parseInt(quantityInput.max || '1', 10);
+
+            if (isNaN(quantity) || quantity < min) {
+                quantity = min;
+            }
+
+            if (max >= min && quantity > max) {
+                quantity = max;
+            }
+
+            quantityInput.value = quantity;
+
+            const substitution =
+                document.getElementById('substitutionPreference').value;
+            const note =
+                document.getElementById('customerNote').value;
+
+            document.getElementById('buyNowQuantity').value = quantity;
+            document.getElementById('cartQuantity').value = quantity;
+            document.getElementById('weeklyQuantity').value = quantity;
+
+            document.getElementById('buyNowSubstitution').value = substitution;
+            document.getElementById('cartSubstitution').value = substitution;
+
+            document.getElementById('buyNowNote').value = note;
+            document.getElementById('cartNote').value = note;
+        }
+
+        function changeDetailsQuantity(change) {
+            const quantityInput = document.getElementById('detailsQuantity');
+            const current = parseInt(quantityInput.value || '1', 10);
+            quantityInput.value = current + change;
+            syncDetailsQuantity();
+        }
+    </script>
+}

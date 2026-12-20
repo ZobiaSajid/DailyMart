@@ -537,3 +537,41 @@ a {
         border-radius: 26px;
     }
 }
+.product-card {
+    display: flex;
+    flex-direction: column;
+}
+
+html,
+body {
+    overflow-x: hidden;
+}
+
+.dm-navbar .container {
+    max-width: 1320px;
+}
+
+.dm-brand {
+    font-size: 1.35rem;
+}
+
+.dm-search {
+    min-width: 180px;
+    max-width: 340px;
+}
+
+.dm-navbar .nav-link {
+    padding: 0.45rem 0.55rem !important;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 1399.98px) {
+    .dm-search {
+        max-width: 260px;
+    }
+
+    .dm-navbar .nav-link {
+        font-size: 0.88rem;
+        padding-inline: 0.45rem !important;
+    }
+}
