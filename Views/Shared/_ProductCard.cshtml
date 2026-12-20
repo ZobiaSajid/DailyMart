@@ -1,0 +1,252 @@
+﻿@model DailyMart.Models.Product
+
+<div class="product-card">
+    <div class="product-card-image-wrap">
+        <a asp-controller="Shop"
+           asp-action="Details"
+           asp-route-slug="@Model.Slug">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl)
+                        ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+                        : Model.ImageUrl)"
+                 alt="@Model.Name"
+                 class="product-card-image" />
+        </a>
+
+        <div class="product-badge d-flex flex-column align-items-start gap-1">
+            @if (Model.IsDailyDeal)
+            {
+                <span class="badge deal-badge">
+                    <i class="bi bi-lightning-charge-fill"></i> Daily Deal
+                </span>
+            }
+
+            @if (Model.Freshness == DailyMart.Models.FreshnessType.Fresh ||
+                 Model.Freshness == DailyMart.Models.FreshnessType.DairyFresh ||
+                 Model.Freshness == DailyMart.Models.FreshnessType.BakeryFresh)
+            {
+                <span class="badge fresh-badge">
+                    <i class="bi bi-leaf-fill"></i> Fresh
+                </span>
+            }
+
+            @if (Model.IsOrganic)
+            {
+                <span class="badge organic-badge">
+                    <i class="bi bi-patch-check-fill"></i> Organic
+                </span>
+            }
+        </div>
+    </div>
+
+    <div class="p-3 d-flex flex-column h-100">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="badge bg-light text-success border">
+                <i class="bi bi-grid"></i> @Model.Category.Name
+            </span>
+
+            <span class="product-unit">
+                <i class="bi bi-box"></i> @Model.UnitLabel
+            </span>
+        </div>
+
+        <h5 class="fw-bold mb-1">
+            <a asp-controller="Shop"
+               asp-action="Details"
+               asp-route-slug="@Model.Slug"
+               class="text-dark">
+                @Model.Name
+            </a>
+        </h5>
+
+        <p class="text-muted small mb-2">
+            @Model.ShortDescription
+        </p>
+
+        <div class="small mb-2">
+            @if (Model.IsLocal)
+            {
+                <span class="text-success fw-semibold me-2">
+                    <i class="bi bi-geo-alt-fill"></i> Local
+                </span>
+            }
+
+            @if (Model.ExpiryDate.HasValue)
+            {
+                if (Model.IsExpired)
+                {
+                    <span class="text-danger fw-semibold">
+                        <i class="bi bi-calendar-x"></i> Expired
+                    </span>
+                }
+                else if (Model.IsNearExpiry)
+                {
+                    <span class="text-warning fw-semibold">
+                        <i class="bi bi-calendar-event"></i>
+                        Use by @Model.ExpiryDate.Value.ToString("dd MMM")
+                    </span>
+                }
+                else
+                {
+                    <span class="text-muted">
+                        <i class="bi bi-calendar-check"></i>
+                        Expiry @Model.ExpiryDate.Value.ToString("dd MMM yyyy")
+                    </span>
+                }
+            }
+        </div>
+
+        <div class="mt-auto">
+            <div class="d-flex align-items-end gap-2 mb-1">
+                <span class="product-price">
+                    Rs. @Model.SellingPrice.ToString("N0")
+                </span>
+
+                @if (Model.DiscountPrice.HasValue)
+                {
+                    <span class="product-old-price">
+                        Rs. @Model.Price.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <div class="small mb-3">
+                @if (Model.IsInStock && !Model.IsExpired)
+                {
+                    <span class="text-success fw-semibold">
+                        <i class="bi bi-check-circle-fill"></i>
+                        In stock (@Model.StockQuantity)
+                    </span>
+                }
+                else
+                {
+                    <span class="text-danger fw-semibold">
+                        <i class="bi bi-x-circle-fill"></i>
+                        Out of stock
+                    </span>
+                }
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <label class="small fw-semibold" for="quantity-@Model.Id">
+                    Quantity
+                </label>
+
+                <div class="quantity-control">
+                    <button type="button"
+                            onclick="changeQuantity(@Model.Id, -1)"
+                            aria-label="Decrease quantity">
+                        −
+                    </button>
+                    <input id="quantity-@Model.Id"
+                           type="number"
+                           value="@Model.MinimumOrderQuantity"
+                           min="@Model.MinimumOrderQuantity"
+                           max="@Math.Min(Model.StockQuantity, Model.MaximumOrderQuantity)"
+                           onchange="syncQuantity(@Model.Id)" />
+                    <button type="button"
+                            onclick="changeQuantity(@Model.Id, 1)"
+                            aria-label="Increase quantity">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <form asp-controller="Checkout"
+                      asp-action="BuyNow"
+                      method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           id="buyNowQuantity-@Model.Id"
+                           value="@Model.MinimumOrderQuantity" />
+                    <button type="submit"
+                            class="btn btn-dm-orange w-100"
+                            disabled="@(!Model.IsInStock || Model.IsExpired)">
+                        <i class="bi bi-lightning-charge-fill"></i> Buy Now
+                    </button>
+                </form>
+
+                <div class="d-flex gap-2">
+                    <form asp-controller="Cart"
+                          asp-action="Add"
+                          method="post"
+                          class="flex-grow-1">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden"
+                               name="quantity"
+                               id="cartQuantity-@Model.Id"
+                               value="@Model.MinimumOrderQuantity" />
+                        <button type="submit"
+                                class="btn btn-dm-primary w-100"
+                                disabled="@(!Model.IsInStock || Model.IsExpired)">
+                            <i class="bi bi-basket3"></i> Add to Basket
+                        </button>
+                    </form>
+
+                    <form asp-controller="Wishlist"
+                          asp-action="Add"
+                          method="post">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <button type="submit"
+                                class="btn btn-outline-danger rounded-pill"
+                                title="Add to wishlist"
+                                aria-label="Add to wishlist">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </form>
+
+                    <form asp-controller="WeeklyList"
+                          asp-action="AddProduct"
+                          method="post">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden"
+                               name="quantity"
+                               id="weeklyQuantity-@Model.Id"
+                               value="@Model.MinimumOrderQuantity" />
+                        <button type="submit"
+                                class="btn btn-outline-success rounded-pill"
+                                title="Add to weekly grocery list"
+                                aria-label="Add to weekly grocery list">
+                            <i class="bi bi-list-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function syncQuantity(productId) {
+        const quantityInput = document.getElementById('quantity-' + productId);
+        let quantity = parseInt(quantityInput.value || '1', 10);
+        const min = parseInt(quantityInput.min || '1', 10);
+        const max = parseInt(quantityInput.max || '1', 10);
+
+        if (isNaN(quantity) || quantity < min) {
+            quantity = min;
+        }
+
+        if (max >= min && quantity > max) {
+            quantity = max;
+        }
+
+        quantityInput.value = quantity;
+
+        const buyNowQuantity = document.getElementById('buyNowQuantity-' + productId);
+        const cartQuantity = document.getElementById('cartQuantity-' + productId);
+        const weeklyQuantity = document.getElementById('weeklyQuantity-' + productId);
+
+        if (buyNowQuantity) buyNowQuantity.value = quantity;
+        if (cartQuantity) cartQuantity.value = quantity;
+        if (weeklyQuantity) weeklyQuantity.value = quantity;
+    }
+
+    function changeQuantity(productId, change) {
+        const quantityInput = document.getElementById('quantity-' + productId);
+        const current = parseInt(quantityInput.value || '1', 10);
+        quantityInput.value = current + change;
+        syncQuantity(productId);
+    }
+</script>

@@ -1,0 +1,58 @@
+﻿@model DailyMart.ViewComponents.NavbarCountsViewModel
+
+<li class="nav-item">
+    <a asp-controller="Notifications"
+       asp-action="Index"
+       class="nav-link position-relative"
+       title="Notifications"
+       aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="d-lg-none d-xl-inline">Notifications</span>
+
+        @if (Model.NotificationCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                @Model.NotificationCount
+                <span class="visually-hidden">unread notifications</span>
+            </span>
+        }
+    </a>
+</li>
+
+<li class="nav-item">
+    <a asp-controller="Wishlist"
+       asp-action="Index"
+       class="nav-link position-relative"
+       title="Wishlist"
+       aria-label="Wishlist">
+        <i class="bi bi-heart"></i>
+        <span class="d-lg-none d-xl-inline">Wishlist</span>
+
+        @if (Model.WishlistCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                @Model.WishlistCount
+                <span class="visually-hidden">items in wishlist</span>
+            </span>
+        }
+    </a>
+</li>
+
+<li class="nav-item">
+    <a asp-controller="Cart"
+       asp-action="Index"
+       class="nav-link position-relative"
+       title="Cart"
+       aria-label="Cart">
+        <i class="bi bi-basket3"></i>
+        <span class="d-lg-none d-xl-inline">Basket</span>
+
+        @if (Model.CartCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
+                @Model.CartCount
+                <span class="visually-hidden">items in basket</span>
+            </span>
+        }
+    </a>
+</li>

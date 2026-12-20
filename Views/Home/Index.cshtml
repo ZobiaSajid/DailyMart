@@ -1,8 +1,344 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model DailyMart.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Fresh Groceries Delivered";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="dm-hero p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="dm-hero-badge mb-3">
+                <i class="bi bi-leaf-fill text-success"></i>
+                Fresh groceries for every home
+            </span>
+
+            <h1>
+                Fresh food,
+                <span>delivered</span>
+                at your time.
+            </h1>
+
+            <p class="lead text-muted mt-3">
+                Order fruits, vegetables, dairy, bakery, pantry essentials,
+                and household items with scheduled delivery slots and
+                Cash on Delivery.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-dm-primary btn-lg">
+                    <i class="bi bi-basket3"></i> Start Shopping
+                </a>
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   asp-route-dealsOnly="true"
+                   class="btn btn-dm-orange btn-lg">
+                    <i class="bi bi-lightning-charge-fill"></i> Today's Deals
+                </a>
+            </div>
+
+            <div class="row g-3 mt-4">
+                <div class="col-4">
+                    <div class="dm-stat">
+                        <strong>@Model.Categories.Count</strong>
+                        <small>Categories</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="dm-stat">
+                        <strong>@Model.DailyDeals.Count</strong>
+                        <small>Daily Deals</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="dm-stat">
+                        <strong>COD</strong>
+                        <small>Cash on Delivery</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=80"
+                 alt="Fresh groceries at DailyMart"
+                 class="dm-hero-image" />
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="dm-feature">
+                <div class="dm-feature-icon">
+                    <i class="bi bi-sunrise"></i>
+                </div>
+                <h5 class="fw-bold">Morning Slot</h5>
+                <p class="text-muted mb-0">
+                    Fresh milk, bread, and breakfast items at the start of your day.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dm-feature">
+                <div class="dm-feature-icon">
+                    <i class="bi bi-sun"></i>
+                </div>
+                <h5 class="fw-bold">Afternoon Slot</h5>
+                <p class="text-muted mb-0">
+                    Restock vegetables, fruits, and pantry essentials during the day.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dm-feature">
+                <div class="dm-feature-icon">
+                    <i class="bi bi-sunset"></i>
+                </div>
+                <h5 class="fw-bold">Evening Slot</h5>
+                <p class="text-muted mb-0">
+                    Get dinner ingredients and household items before evening.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dm-feature">
+                <div class="dm-feature-icon">
+                    <i class="bi bi-moon-stars"></i>
+                </div>
+                <h5 class="fw-bold">Night Slot</h5>
+                <p class="text-muted mb-0">
+                    Plan tomorrow with scheduled night grocery delivery.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="section-title mb-1">Shop by Category</h2>
+            <p class="section-subtitle mb-0">
+                Pick a category and find fresh items quickly.
+            </p>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-outline">
+            View All Groceries <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-2">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-4 col-md-3 col-xl">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   asp-route-category="@category.Slug"
+                   class="category-circle">
+                    @if (!string.IsNullOrWhiteSpace(category.ImageUrl))
+                    {
+                        <img src="@category.ImageUrl"
+                             alt="@category.Name"
+                             class="category-circle-image" />
+                    }
+                    else
+                    {
+                        <span class="category-circle-icon">
+                            <i class="@(category.IconClass ?? "bi bi-basket")"></i>
+                        </span>
+                    }
+
+                    <span class="fw-bold d-block">@category.Name</span>
+                    <small class="text-muted">@category.Description</small>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="section-title mb-1">
+                <i class="bi bi-lightning-charge-fill text-warning"></i>
+                Daily Deals
+            </h2>
+            <p class="section-subtitle mb-0">
+                Fresh savings available for a limited time.
+            </p>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-dealsOnly="true"
+           class="btn btn-dm-orange">
+            See All Deals <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    @if (Model.DailyDeals.Any())
+    {
+        <div class="row g-4">
+            @foreach (var product in Model.DailyDeals)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="dm-card p-4 text-center text-muted">
+            No daily deals are available right now.
+        </div>
+    }
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="section-title mb-1">Recipe Bundles</h2>
+            <p class="section-subtitle mb-0">
+                Add complete meal ingredients to your basket in one click.
+            </p>
+        </div>
+
+        <a asp-controller="Recipes"
+           asp-action="Index"
+           class="btn btn-dm-outline">
+            View Recipe Bundles <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    @if (Model.RecipeBundles.Any())
+    {
+        <div class="row g-4">
+            @foreach (var bundle in Model.RecipeBundles)
+            {
+                <div class="col-md-6">
+                    <div class="recipe-card h-100">
+                        <img src="@(string.IsNullOrWhiteSpace(bundle.ImageUrl)
+                                    ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=80"
+                                    : bundle.ImageUrl)"
+                             alt="@bundle.Name" />
+
+                        <div class="p-4">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <span class="badge bg-success">
+                                    <i class="bi bi-people"></i>
+                                    Serves @bundle.Servings
+                                </span>
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-clock"></i>
+                                    @bundle.PreparationMinutes minutes
+                                </span>
+                                <span class="badge bg-light text-success border">
+                                    @bundle.Items.Count ingredients
+                                </span>
+                            </div>
+
+                            <h3 class="fw-bold">@bundle.Name</h3>
+                            <p class="text-muted">@bundle.Description</p>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <span class="product-price">
+                                    Rs. @bundle.TotalPrice.ToString("N0")
+                                </span>
+
+                                <a asp-controller="Recipes"
+                                   asp-action="Details"
+                                   asp-route-slug="@bundle.Slug"
+                                   class="btn btn-dm-primary">
+                                    View Bundle <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="dm-card p-4 text-center text-muted">
+            Recipe bundles will appear here soon.
+        </div>
+    }
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="section-title mb-1">Fresh Picks</h2>
+            <p class="section-subtitle mb-0">
+                Fresh, dairy, and bakery items selected for today.
+            </p>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-outline">
+            Shop Fresh Items <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var product in Model.FreshProducts)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="dm-card p-4 p-lg-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-success mb-2">
+                    <i class="bi bi-list-check"></i> Weekly Grocery List
+                </span>
+                <h2 class="section-title">
+                    Never forget milk, eggs, or bread again.
+                </h2>
+                <p class="text-muted mb-0">
+                    Save your regular groceries in a weekly list and add
+                    everything to your basket whenever you are ready.
+                </p>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <a asp-controller="WeeklyList"
+                   asp-action="Index"
+                   class="btn btn-dm-orange btn-lg">
+                    Create Weekly List <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <h2 class="section-title mb-3">Featured Groceries</h2>
+
+    <div class="row g-4">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
