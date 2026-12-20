@@ -1,0 +1,309 @@
+﻿@model DailyMart.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "My Basket";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-success mb-2">
+            <i class="bi bi-basket3"></i> Grocery Basket
+        </span>
+        <h1 class="section-title mb-1">My Basket</h1>
+        <p class="text-muted mb-0">
+            Review quantities, substitution choices, and packing notes
+            before checkout.
+        </p>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-dm-outline">
+        <i class="bi bi-arrow-left"></i> Continue Shopping
+    </a>
+</div>
+
+@if (Model.Cart is null || !Model.Cart.Items.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-basket display-3 text-success"></i>
+        <h2 class="fw-bold mt-3">Your basket is empty</h2>
+        <p class="text-muted">
+            Add fresh fruits, vegetables, dairy, bakery, and daily
+            essentials to get started.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-primary btn-lg">
+            <i class="bi bi-shop"></i> Shop Groceries
+        </a>
+    </section>
+}
+else
+{
+    <section class="dm-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <strong>
+                <i class="bi bi-truck text-success"></i>
+                Free Delivery Progress
+            </strong>
+
+            @if (Model.AmountForFreeDelivery > 0)
+            {
+                <span class="text-muted">
+                    Add Rs. @Model.AmountForFreeDelivery.ToString("N0")
+                    more for free delivery
+                </span>
+            }
+            else
+            {
+                <span class="text-success fw-bold">
+                    <i class="bi bi-check-circle-fill"></i>
+                    You unlocked free delivery
+                </span>
+            }
+        </div>
+
+        <div class="progress free-delivery-progress"
+             role="progressbar"
+             aria-valuenow="@Model.FreeDeliveryProgress"
+             aria-valuemin="0"
+             aria-valuemax="100">
+            <div class="progress-bar"
+                 style="width: @Model.FreeDeliveryProgress%">
+            </div>
+        </div>
+
+        <small class="text-muted">
+            Free delivery on orders of Rs. @Model.FreeDeliveryTarget.ToString("N0")
+            or more.
+        </small>
+    </section>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <article class="dm-card p-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <a asp-controller="Shop"
+                                   asp-action="Details"
+                                   asp-route-slug="@item.Product.Slug">
+                                    <img src="@(string.IsNullOrWhiteSpace(item.Product.ImageUrl)
+                                                ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80"
+                                                : item.Product.ImageUrl)"
+                                         alt="@item.Product.Name"
+                                         class="img-fluid rounded-4 w-100"
+                                         style="height: 165px; object-fit: cover;" />
+                                </a>
+                            </div>
+
+                            <div class="col-md-9">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <div>
+                                        <span class="badge bg-light text-success border">
+                                            @item.Product.Category.Name
+                                        </span>
+                                        <span class="product-unit">
+                                            @item.Product.UnitLabel
+                                        </span>
+
+                                        <h4 class="fw-bold mt-2 mb-1">
+                                            <a asp-controller="Shop"
+                                               asp-action="Details"
+                                               asp-route-slug="@item.Product.Slug"
+                                               class="text-dark">
+                                                @item.Product.Name
+                                            </a>
+                                        </h4>
+
+                                        <p class="text-muted small mb-1">
+                                            @item.Product.ShortDescription
+                                        </p>
+
+                                        @if (item.Product.ExpiryDate.HasValue)
+                                        {
+                                            <small class="@(item.Product.IsNearExpiry
+                                                            ? "text-warning fw-semibold"
+                                                            : "text-muted")">
+                                                <i class="bi bi-calendar-event"></i>
+                                                Expiry:
+                                                @item.Product.ExpiryDate.Value.ToString("dd MMM yyyy")
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <div class="text-end">
+                                        <div class="product-price">
+                                            Rs. @item.LineTotal.ToString("N0")
+                                        </div>
+                                        <small class="text-muted">
+                                            Rs. @item.UnitPrice.ToString("N0") each
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Update"
+                                      method="post"
+                                      class="row g-2 align-items-end mt-3">
+                                    <input type="hidden"
+                                           name="cartItemId"
+                                           value="@item.Id" />
+
+                                    <div class="col-sm-3">
+                                        <label class="form-label small fw-semibold"
+                                               for="quantity-@item.Id">
+                                            Quantity
+                                        </label>
+                                        <input id="quantity-@item.Id"
+                                               name="quantity"
+                                               type="number"
+                                               value="@item.Quantity"
+                                               min="@item.Product.MinimumOrderQuantity"
+                                               max="@Math.Min(item.Product.StockQuantity, item.Product.MaximumOrderQuantity)"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold"
+                                               for="substitution-@item.Id">
+                                            If unavailable
+                                        </label>
+                                        <select id="substitution-@item.Id"
+                                                name="substitutionPreference"
+                                                class="form-select">
+                                            <option value="0"
+                                                    selected="@(item.SubstitutionPreference == DailyMart.Models.SubstitutionPreference.AllowSimilarProduct)">
+                                                Allow similar product
+                                            </option>
+                                            <option value="1"
+                                                    selected="@(item.SubstitutionPreference == DailyMart.Models.SubstitutionPreference.CallBeforeSubstitution)">
+                                                Call before substitution
+                                            </option>
+                                            <option value="2"
+                                                    selected="@(item.SubstitutionPreference == DailyMart.Models.SubstitutionPreference.DoNotSubstitute)">
+                                                Do not substitute
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-sm-3">
+                                        <label class="form-label small fw-semibold"
+                                               for="note-@item.Id">
+                                            Packing note
+                                        </label>
+                                        <input id="note-@item.Id"
+                                               name="customerNote"
+                                               value="@item.CustomerNote"
+                                               maxlength="300"
+                                               class="form-control"
+                                               placeholder="Optional note" />
+                                    </div>
+
+                                    <div class="col-sm-2 d-grid">
+                                        <button type="submit"
+                                                class="btn btn-dm-primary">
+                                            <i class="bi bi-check-lg"></i> Update
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Remove"
+                                      method="post"
+                                      class="mt-2">
+                                    <input type="hidden"
+                                           name="cartItemId"
+                                           value="@item.Id" />
+                                    <button type="submit"
+                                            class="btn btn-link text-danger p-0">
+                                        <i class="bi bi-trash"></i>
+                                        Remove from basket
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <form asp-controller="Cart"
+                  asp-action="Clear"
+                  method="post"
+                  class="mt-3">
+                <button type="submit"
+                        class="btn btn-outline-danger rounded-pill">
+                    <i class="bi bi-trash"></i> Clear Basket
+                </button>
+            </form>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="dm-card p-4 sticky-top" style="top: 120px;">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-receipt text-success"></i>
+                    Order Summary
+                </h3>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <strong>Rs. @Model.Subtotal.ToString("N0")</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Packing Fee</span>
+                    <strong>Rs. @Model.PackingFee.ToString("N0")</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Delivery Fee</span>
+                    @if (Model.DeliveryFee == 0)
+                    {
+                        <strong class="text-success">FREE</strong>
+                    }
+                    else
+                    {
+                        <strong>Rs. @Model.DeliveryFee.ToString("N0")</strong>
+                    }
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between fs-5 mb-3">
+                    <strong>Total</strong>
+                    <strong class="text-success">
+                        Rs. @Model.Total.ToString("N0")
+                    </strong>
+                </div>
+
+                @if (!Model.MeetsMinimumOrder)
+                {
+                    <div class="alert alert-warning rounded-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Minimum order amount is
+                        Rs. @Model.MinimumOrderAmount.ToString("N0").
+                        Add Rs. @((Model.MinimumOrderAmount - Model.Subtotal).ToString("N0"))
+                        more to checkout.
+                    </div>
+                }
+
+                <a asp-controller="Checkout"
+                   asp-action="Index"
+                   class="btn btn-dm-orange btn-lg w-100 @(!Model.MeetsMinimumOrder ? "disabled" : "")"
+                   aria-disabled="@(!Model.MeetsMinimumOrder)">
+                    <i class="bi bi-lock-fill"></i>
+                    Proceed to Checkout
+                </a>
+
+                <div class="alert alert-success rounded-4 mt-3 mb-0">
+                    <i class="bi bi-cash-coin me-2"></i>
+                    Cash on Delivery available. Choose your delivery
+                    date and time slot at checkout.
+                </div>
+            </section>
+        </aside>
+    </div>
+}

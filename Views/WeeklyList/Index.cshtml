@@ -1,0 +1,239 @@
+﻿@model DailyMart.ViewModels.WeeklyListViewModel
+
+@{
+    ViewData["Title"] = "Weekly Grocery List";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-success mb-2">
+            <i class="bi bi-list-check"></i> Weekly Planning
+        </span>
+        <h1 class="section-title mb-1">Weekly Grocery List</h1>
+        <p class="text-muted mb-0">
+            Save regular groceries and add everything to your basket
+            in one click.
+        </p>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-dm-outline">
+        <i class="bi bi-plus-lg"></i> Add Groceries
+    </a>
+</div>
+
+<section class="dm-card p-4 mb-4">
+    <form asp-controller="WeeklyList"
+          asp-action="SaveSettings"
+          method="post"
+          class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="name">
+                List Name
+            </label>
+            <input id="name"
+                   name="name"
+                   value="@(Model.WeeklyList?.Name ?? "My Weekly Groceries")"
+                   maxlength="100"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" for="preferredShoppingDay">
+                Preferred Shopping Day
+            </label>
+            <select id="preferredShoppingDay"
+                    name="preferredShoppingDay"
+                    class="form-select">
+                @foreach (var day in Enum.GetValues<DayOfWeek>())
+                {
+                    <option value="@((int)day)"
+                            selected="@(Model.WeeklyList?.PreferredShoppingDay == day)">
+                        @day
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-dm-primary">
+                <i class="bi bi-check-lg"></i> Save
+            </button>
+        </div>
+    </form>
+</section>
+
+@if (Model.WeeklyList is null || !Model.WeeklyList.Items.Any())
+{
+    <section class="dm-card p-5 text-center mb-5">
+        <i class="bi bi-list-check display-3 text-success"></i>
+        <h2 class="fw-bold mt-3">Your weekly list is empty</h2>
+        <p class="text-muted">
+            Add milk, eggs, bread, vegetables, and other regular
+            groceries from the shop.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-primary btn-lg">
+            <i class="bi bi-shop"></i> Shop Groceries
+        </a>
+    </section>
+}
+else
+{
+    <div class="row g-4 align-items-start mb-5">
+        <section class="col-lg-8">
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.WeeklyList.Items)
+                {
+                    <article class="dm-card p-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <img src="@(string.IsNullOrWhiteSpace(item.Product.ImageUrl)
+                                            ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80"
+                                            : item.Product.ImageUrl)"
+                                     alt="@item.Product.Name"
+                                     class="img-fluid rounded-4 w-100"
+                                     style="height: 145px; object-fit: cover;" />
+                            </div>
+
+                            <div class="col-md-9">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <div>
+                                        <span class="badge bg-light text-success border">
+                                            @item.Product.Category.Name
+                                        </span>
+                                        <span class="product-unit">
+                                            @item.Product.UnitLabel
+                                        </span>
+
+                                        <h4 class="fw-bold mt-2 mb-1">
+                                            @item.Product.Name
+                                        </h4>
+
+                                        <small class="text-muted">
+                                            Rs. @item.Product.SellingPrice.ToString("N0") each
+                                        </small>
+                                    </div>
+
+                                    <strong class="product-price">
+                                        Rs. @((item.Product.SellingPrice * item.Quantity).ToString("N0"))
+                                    </strong>
+                                </div>
+
+                                <form asp-controller="WeeklyList"
+                                      asp-action="UpdateItem"
+                                      method="post"
+                                      class="row g-2 align-items-end mt-3">
+                                    <input type="hidden"
+                                           name="weeklyListItemId"
+                                           value="@item.Id" />
+
+                                    <div class="col-sm-3">
+                                        <label class="form-label small fw-semibold"
+                                               for="quantity-@item.Id">
+                                            Quantity
+                                        </label>
+                                        <input id="quantity-@item.Id"
+                                               name="quantity"
+                                               type="number"
+                                               value="@item.Quantity"
+                                               min="@item.Product.MinimumOrderQuantity"
+                                               max="@item.Product.MaximumOrderQuantity"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold"
+                                               for="note-@item.Id">
+                                            Note
+                                        </label>
+                                        <input id="note-@item.Id"
+                                               name="note"
+                                               value="@item.Note"
+                                               maxlength="300"
+                                               class="form-control"
+                                               placeholder="Optional note" />
+                                    </div>
+
+                                    <div class="col-sm-3 d-grid">
+                                        <button type="submit"
+                                                class="btn btn-dm-primary">
+                                            <i class="bi bi-check-lg"></i> Update
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form asp-controller="WeeklyList"
+                                      asp-action="RemoveItem"
+                                      method="post"
+                                      class="mt-2">
+                                    <input type="hidden"
+                                           name="weeklyListItemId"
+                                           value="@item.Id" />
+                                    <button type="submit"
+                                            class="btn btn-link text-danger p-0">
+                                        <i class="bi bi-trash"></i>
+                                        Remove from weekly list
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="dm-card p-4 sticky-top" style="top: 120px;">
+                <h3 class="fw-bold">
+                    <i class="bi bi-receipt text-success"></i>
+                    Weekly Estimate
+                </h3>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Items</span>
+                    <strong>@Model.WeeklyList.Items.Count</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Preferred Day</span>
+                    <strong>@Model.WeeklyList.PreferredShoppingDay</strong>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between fs-5 mb-3">
+                    <strong>Estimated Total</strong>
+                    <strong class="text-success">
+                        Rs. @Model.EstimatedTotal.ToString("N0")
+                    </strong>
+                </div>
+
+                <form asp-controller="WeeklyList"
+                      asp-action="AddAllToCart"
+                      method="post">
+                    <button type="submit"
+                            class="btn btn-dm-orange btn-lg w-100">
+                        <i class="bi bi-basket3"></i>
+                        Add All to Basket
+                    </button>
+                </form>
+            </section>
+        </aside>
+    </div>
+}
+
+<section>
+    <h2 class="section-title mb-3">Suggested Weekly Essentials</h2>
+
+    <div class="row g-4">
+        @foreach (var product in Model.SuggestedProducts)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>

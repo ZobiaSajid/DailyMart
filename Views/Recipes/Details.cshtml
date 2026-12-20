@@ -1,0 +1,120 @@
+﻿@model DailyMart.ViewModels.RecipeDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Bundle.Name;
+    var bundle = Model.Bundle;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Recipes" asp-action="Index">
+                Recipe Bundles
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            @bundle.Name
+        </li>
+    </ol>
+</nav>
+
+<section class="dm-card overflow-hidden mb-5">
+    <div class="row g-0">
+        <div class="col-lg-6">
+            <img src="@(string.IsNullOrWhiteSpace(bundle.ImageUrl)
+                        ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80"
+                        : bundle.ImageUrl)"
+                 alt="@bundle.Name"
+                 class="w-100 h-100"
+                 style="min-height: 480px; object-fit: cover;" />
+        </div>
+
+        <div class="col-lg-6">
+            <div class="p-4 p-lg-5">
+                <span class="badge bg-success mb-3">
+                    <i class="bi bi-journal-richtext"></i> Recipe Bundle
+                </span>
+
+                <h1 class="section-title">@bundle.Name</h1>
+                <p class="lead text-muted">@bundle.Description</p>
+
+                <div class="row g-3 my-4">
+                    <div class="col-4">
+                        <div class="dm-stat h-100">
+                            <small>Servings</small>
+                            <strong>@bundle.Servings people</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="dm-stat h-100">
+                            <small>Preparation</small>
+                            <strong>@bundle.PreparationMinutes min</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="dm-stat h-100">
+                            <small>Ingredients</small>
+                            <strong>@bundle.Items.Count items</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-end gap-2 mb-4">
+                    <span class="display-6 fw-bold text-success">
+                        Rs. @bundle.TotalPrice.ToString("N0")
+                    </span>
+                    <span class="text-muted mb-2">bundle total</span>
+                </div>
+
+                <form asp-controller="Recipes"
+                      asp-action="AddBundleToCart"
+                      method="post">
+                    <input type="hidden" name="bundleId" value="@bundle.Id" />
+                    <button type="submit"
+                            class="btn btn-dm-orange btn-lg w-100">
+                        <i class="bi bi-basket3"></i>
+                        Add All Ingredients to Basket
+                    </button>
+                </form>
+
+                <div class="alert alert-success rounded-4 mt-3 mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Guests can view recipe bundles. Login is required
+                    before adding ingredients to the basket.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="section-title mb-3">Bundle Ingredients</h2>
+
+    <div class="row g-4">
+        @foreach (var item in bundle.Items)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="d-grid gap-2">
+                    <partial name="_ProductCard" model="item.Product" />
+
+                    <div class="dm-card p-3">
+                        <strong>
+                            Bundle quantity:
+                            @item.Quantity x @item.Product.UnitLabel
+                        </strong>
+
+                        @if (!string.IsNullOrWhiteSpace(item.IngredientNote))
+                        {
+                            <p class="text-muted small mb-0 mt-1">
+                                @item.IngredientNote
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

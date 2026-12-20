@@ -1,0 +1,92 @@
+﻿@model DailyMart.ViewModels.RecipeIndexViewModel
+
+@{
+    ViewData["Title"] = "Recipe Bundles";
+}
+
+<section class="dm-hero p-4 p-lg-5 mb-5">
+    <span class="dm-hero-badge mb-3">
+        <i class="bi bi-journal-richtext text-success"></i>
+        Complete meal ingredients
+    </span>
+
+    <h1 class="section-title display-5">Recipe Bundles</h1>
+    <p class="lead text-muted mb-0">
+        Choose a bundle and add all ingredients to your basket
+        in one click.
+    </p>
+</section>
+
+@if (!Model.Bundles.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-journal-richtext display-3 text-success"></i>
+        <h2 class="fw-bold mt-3">No recipe bundles available</h2>
+        <p class="text-muted">
+            Recipe bundles will appear here when the admin adds them.
+        </p>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var bundle in Model.Bundles)
+        {
+            <div class="col-md-6">
+                <article class="recipe-card h-100">
+                    <img src="@(string.IsNullOrWhiteSpace(bundle.ImageUrl)
+                                ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=80"
+                                : bundle.ImageUrl)"
+                         alt="@bundle.Name" />
+
+                    <div class="p-4">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge bg-success">
+                                <i class="bi bi-people"></i>
+                                Serves @bundle.Servings
+                            </span>
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-clock"></i>
+                                @bundle.PreparationMinutes minutes
+                            </span>
+                            <span class="badge bg-light text-success border">
+                                @bundle.Items.Count ingredients
+                            </span>
+                        </div>
+
+                        <h2 class="fw-bold">@bundle.Name</h2>
+                        <p class="text-muted">@bundle.Description</p>
+
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var item in bundle.Items.Take(4))
+                            {
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span>
+                                        <i class="bi bi-check-circle text-success"></i>
+                                        @item.Product.Name
+                                    </span>
+                                    <span class="text-muted">
+                                        @item.Quantity x @item.Product.UnitLabel
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="product-price">
+                                Rs. @bundle.TotalPrice.ToString("N0")
+                            </span>
+
+                            <a asp-controller="Recipes"
+                               asp-action="Details"
+                               asp-route-slug="@bundle.Slug"
+                               class="btn btn-dm-primary">
+                                View Bundle <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

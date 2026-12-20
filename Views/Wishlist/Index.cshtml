@@ -1,0 +1,133 @@
+﻿@model DailyMart.ViewModels.WishlistViewModel
+
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-danger mb-2">
+            <i class="bi bi-heart-fill"></i> Saved Groceries
+        </span>
+        <h1 class="section-title mb-1">My Wishlist</h1>
+        <p class="text-muted mb-0">
+            Save groceries for later and get notified when they go on sale.
+        </p>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-dm-outline">
+        <i class="bi bi-arrow-left"></i> Continue Shopping
+    </a>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-heart display-3 text-danger"></i>
+        <h2 class="fw-bold mt-3">Your wishlist is empty</h2>
+        <p class="text-muted">
+            Tap the heart icon on any grocery to save it here.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-dm-primary btn-lg">
+            <i class="bi bi-shop"></i> Shop Groceries
+        </a>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model.Items)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="d-grid gap-2">
+                    <partial name="_ProductCard" model="item.Product" />
+
+                    <section class="dm-card p-3">
+                        <form asp-controller="Wishlist"
+                              asp-action="Update"
+                              method="post"
+                              class="row g-2 align-items-end">
+                            <input type="hidden"
+                                   name="wishlistItemId"
+                                   value="@item.Id" />
+
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold"
+                                       for="priority-@item.Id">
+                                    Priority
+                                </label>
+                                <select id="priority-@item.Id"
+                                        name="priority"
+                                        class="form-select">
+                                    @for (var priority = 1; priority <= 5; priority++)
+                                    {
+                                        <option value="@priority"
+                                                selected="@(item.Priority == priority)">
+                                            @priority
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           id="notify-@item.Id"
+                                           name="notifyWhenOnSale"
+                                           value="true"
+                                           checked="@item.NotifyWhenOnSale" />
+                                    <label class="form-check-label small"
+                                           for="notify-@item.Id">
+                                        Sale alert
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit"
+                                        class="btn btn-outline-success rounded-pill w-100">
+                                    <i class="bi bi-check-lg"></i>
+                                    Save Preference
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="d-flex gap-2 mt-2">
+                            <form asp-controller="Wishlist"
+                                  asp-action="MoveToCart"
+                                  method="post"
+                                  class="flex-grow-1">
+                                <input type="hidden"
+                                       name="wishlistItemId"
+                                       value="@item.Id" />
+                                <button type="submit"
+                                        class="btn btn-dm-primary w-100">
+                                    <i class="bi bi-basket3"></i>
+                                    Move to Basket
+                                </button>
+                            </form>
+
+                            <form asp-controller="Wishlist"
+                                  asp-action="Remove"
+                                  method="post">
+                                <input type="hidden"
+                                       name="wishlistItemId"
+                                       value="@item.Id" />
+                                <button type="submit"
+                                        class="btn btn-outline-danger rounded-pill"
+                                        title="Remove from wishlist">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        }
+    </div>
+}
