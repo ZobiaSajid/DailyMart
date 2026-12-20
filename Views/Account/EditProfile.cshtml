@@ -1,0 +1,189 @@
+﻿@model DailyMart.ViewModels.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="mb-4">
+    <span class="badge bg-success mb-2">
+        <i class="bi bi-person-gear"></i> Account Settings
+    </span>
+    <h1 class="section-title mb-1">Edit Profile</h1>
+    <p class="text-muted mb-0">
+        Update your profile picture, contact details, household
+        information, and delivery preferences.
+    </p>
+</div>
+
+<form asp-controller="Account"
+      asp-action="EditProfile"
+      method="post"
+      enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger rounded-4"
+         role="alert"></div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-4">
+            <section class="dm-card p-4 text-center sticky-top"
+                     style="top: 120px;">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+                {
+                    <img src="@Model.ProfileImageUrl"
+                         alt="@Model.FullName"
+                         class="rounded-circle object-fit-cover border border-5 border-light shadow mb-3"
+                         style="width: 190px; height: 190px;" />
+                }
+                else
+                {
+                    <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold border border-5 border-light shadow mb-3"
+                          style="width: 190px; height: 190px; font-size: 4rem;">
+                        @Model.FullName[..1].ToUpperInvariant()
+                    </span>
+                }
+
+                <h3 class="fw-bold">@Model.FullName</h3>
+                <p class="text-muted">
+                    Choose a clear profile picture from your computer.
+                </p>
+
+                <div class="text-start">
+                    <label asp-for="ProfileImageFile"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ProfileImageFile"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control" />
+                    <div class="form-text">
+                        Choose File: JPG, JPEG, PNG, or WEBP. Maximum 5 MB.
+                    </div>
+                    <span asp-validation-for="ProfileImageFile"
+                          class="text-danger small"></span>
+                </div>
+            </section>
+        </section>
+
+        <section class="col-lg-8">
+            <section class="dm-card p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="FullName"
+                               class="form-control"
+                               autocomplete="name" />
+                        <span asp-validation-for="FullName"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="PhoneNumber"
+                               class="form-control"
+                               autocomplete="tel"
+                               placeholder="03XX-XXXXXXX" />
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AlternatePhone"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="AlternatePhone"
+                               class="form-control"
+                               placeholder="Alternate phone number" />
+                        <span asp-validation-for="AlternatePhone"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="DateOfBirth"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="DateOfBirth"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Gender"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                            <option value="Prefer not to say">
+                                Prefer not to say
+                            </option>
+                        </select>
+                        <span asp-validation-for="Gender"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="HouseholdSize"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="HouseholdSize"
+                               type="number"
+                               min="1"
+                               max="50"
+                               class="form-control"
+                               placeholder="Number of family members" />
+                        <span asp-validation-for="HouseholdSize"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DietaryPreference"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="DietaryPreference"
+                               class="form-control"
+                               placeholder="Example: Vegetarian, low sugar" />
+                        <span asp-validation-for="DietaryPreference"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PreferredDeliverySlot"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="PreferredDeliverySlot"
+                                asp-items="Html.GetEnumSelectList<DailyMart.Models.DeliverySlot>()"
+                                class="form-select"></select>
+                        <span asp-validation-for="PreferredDeliverySlot"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="WantsFreshDealAlerts"
+                                   class="form-check-input" />
+                            <label asp-for="WantsFreshDealAlerts"
+                                   class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button type="submit"
+                                class="btn btn-dm-primary btn-lg">
+                            <i class="bi bi-check-lg"></i>
+                            Save Profile
+                        </button>
+
+                        <a asp-controller="Account"
+                           asp-action="Profile"
+                           class="btn btn-outline-secondary rounded-pill btn-lg">
+                            Back to Profile
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
