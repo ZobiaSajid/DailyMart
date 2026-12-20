@@ -1,0 +1,107 @@
+﻿@model List<DailyMart.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    var unreadCount = Model.Count(notification => !notification.IsRead);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-warning text-dark mb-2">
+            <i class="bi bi-bell-fill"></i> Updates
+        </span>
+        <h1 class="section-title mb-1">Notifications</h1>
+        <p class="text-muted mb-0">
+            Order, delivery, review, and fresh deal updates.
+        </p>
+    </div>
+
+    @if (unreadCount > 0)
+    {
+        <form asp-controller="Notifications"
+              asp-action="MarkAllRead"
+              method="post">
+            <button type="submit" class="btn btn-dm-primary">
+                <i class="bi bi-check2-all"></i>
+                Mark All Read (@unreadCount)
+            </button>
+        </form>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-bell display-3 text-warning"></i>
+        <h2 class="fw-bold mt-3">No notifications yet</h2>
+        <p class="text-muted">
+            Order and delivery updates will appear here.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var notification in Model)
+        {
+            var icon = notification.Type switch
+            {
+                DailyMart.Models.NotificationType.OrderPlaced =>
+                    "bi-bag-check text-success",
+                DailyMart.Models.NotificationType.OrderStatusChanged =>
+                    "bi-truck text-primary",
+                DailyMart.Models.NotificationType.OrderCancelled =>
+                    "bi-x-circle text-danger",
+                DailyMart.Models.NotificationType.DeliveryReminder =>
+                    "bi-clock text-warning",
+                DailyMart.Models.NotificationType.FreshDeal =>
+                    "bi-lightning-charge text-warning",
+                DailyMart.Models.NotificationType.ReviewApproved =>
+                    "bi-star text-warning",
+                DailyMart.Models.NotificationType.LowStock =>
+                    "bi-exclamation-triangle text-danger",
+                DailyMart.Models.NotificationType.NearExpiry =>
+                    "bi-calendar-event text-warning",
+                _ => "bi-bell text-success"
+            };
+
+            <article class="dm-card p-4 @(!notification.IsRead ? "notification-unread" : "")">
+                <div class="d-flex gap-3">
+                    <div class="dm-feature-icon flex-shrink-0 mb-0">
+                        <i class="bi @icon"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <h4 class="fw-bold mb-1">
+                                @notification.Title
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="badge bg-danger ms-2">New</span>
+                                }
+                            </h4>
+
+                            <small class="text-muted">
+                                @notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                            </small>
+                        </div>
+
+                        <p class="text-muted mb-3">
+                            @notification.Message
+                        </p>
+
+                        <form asp-controller="Notifications"
+                              asp-action="Open"
+                              asp-route-id="@notification.Id"
+                              method="post">
+                            <button type="submit"
+                                    class="btn btn-dm-outline btn-sm">
+                                Open Update <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
