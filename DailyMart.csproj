@@ -16,4 +16,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
   </ItemGroup>
 
+<ItemGroup>
+  <Compile Remove="DailyMart.Tests\**\*.cs" />
+  <Content Remove="DailyMart.Tests\**\*" />
+  <None Remove="DailyMart.Tests\**\*" />
+</ItemGroup>
+
 </Project>
