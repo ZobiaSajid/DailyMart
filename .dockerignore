@@ -1,0 +1,10 @@
+﻿bin
+obj
+DailyMart.Tests
+.git
+.github
+.vs
+.env
+appsettings.Development.json
+**/bin
+**/obj
