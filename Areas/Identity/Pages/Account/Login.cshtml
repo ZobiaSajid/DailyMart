@@ -1,0 +1,137 @@
+﻿@page
+@model DailyMart.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Customer Login";
+}
+
+<section class="auth-shell my-4">
+    <div class="row g-0">
+        <div class="col-lg-6">
+            <div class="p-4 p-lg-5">
+                <span class="badge bg-success mb-3">
+                    <i class="bi bi-person-check"></i> Welcome Back
+                </span>
+
+                <h1 class="section-title">Login to DailyMart</h1>
+                <p class="text-muted">
+                    Login as admin or customer to manage your basket,
+                    weekly list, orders, and notifications.
+                </p>
+
+                <form asp-route-returnUrl="@Model.ReturnUrl"
+                      method="post"
+                      class="mt-4">
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger rounded-4"
+                         role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email"
+                               class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="email"
+                                   placeholder="name@example.com" />
+                        </div>
+                        <span asp-validation-for="Input.Email"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password"
+                               class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input asp-for="Input.Password"
+                                   id="loginPassword"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   placeholder="Enter your password" />
+                            <button class="btn btn-outline-secondary"
+                                    type="button"
+                                    onclick="togglePassword('loginPassword', this)"
+                                    aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input asp-for="Input.RememberMe"
+                                   class="form-check-input" />
+                            <label asp-for="Input.RememberMe"
+                                   class="form-check-label"></label>
+                        </div>
+
+                        <a asp-page="./Register"
+                           asp-route-returnUrl="@Model.ReturnUrl"
+                           class="fw-bold">
+                            Create account
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-dm-primary btn-lg w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </button>
+                </form>
+
+                <div class="row g-3 mt-4">
+                    <div class="col-sm-6">
+                        <div class="dm-stat h-100">
+                            <small>Admin Account</small>
+                            <strong>
+                                <i class="bi bi-shield-lock"></i>
+                                Use admin email
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="dm-stat h-100">
+                            <small>Customer Account</small>
+                            <strong>
+                                <i class="bi bi-person"></i>
+                                Use customer email
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 d-none d-lg-block">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80"
+                 alt="Fresh groceries at DailyMart"
+                 class="auth-image" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+}
