@@ -1,0 +1,203 @@
+﻿@model DailyMart.ViewModels.AdminOrderListViewModel
+
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="mb-4">
+    <span class="badge bg-success mb-2">
+        <i class="bi bi-bag-check"></i> Order Management
+    </span>
+    <h1 class="section-title mb-1">Manage Orders</h1>
+    <p class="text-muted mb-0">
+        Confirm, pack, dispatch, deliver, or cancel grocery orders.
+        Customers receive a notification after every status update.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="dm-card p-3 mb-4">
+    <form asp-controller="Admin"
+          asp-action="Orders"
+          method="get"
+          class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-semibold" for="search">
+                Search Order
+            </label>
+            <div class="input-group">
+                <input id="search"
+                       name="search"
+                       value="@Model.Search"
+                       class="form-control"
+                       placeholder="Order number, customer, phone, or email" />
+                <button class="btn btn-success" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" for="status">
+                Order Status
+            </label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var status in Enum.GetValues<DailyMart.Models.OrderStatus>())
+                {
+                    <option value="@status"
+                            selected="@(Model.Status == status.ToString())">
+                        @status
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dm-primary flex-grow-1">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            <a asp-controller="Admin"
+               asp-action="Orders"
+               class="btn btn-outline-secondary rounded-pill">
+                Clear
+            </a>
+        </div>
+    </form>
+</section>
+
+@if (!Model.Orders.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-bag display-3 text-success"></i>
+        <h2 class="fw-bold mt-3">No orders found</h2>
+        <p class="text-muted">
+            Customer grocery orders will appear here.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var order in Model.Orders)
+        {
+            var statusClass = order.Status switch
+            {
+                DailyMart.Models.OrderStatus.Pending => "bg-warning text-dark",
+                DailyMart.Models.OrderStatus.Confirmed => "bg-info text-dark",
+                DailyMart.Models.OrderStatus.Packing => "bg-primary",
+                DailyMart.Models.OrderStatus.Packed => "bg-secondary",
+                DailyMart.Models.OrderStatus.OutForDelivery => "bg-dark",
+                DailyMart.Models.OrderStatus.Delivered => "bg-success",
+                DailyMart.Models.OrderStatus.Cancelled => "bg-danger",
+                _ => "bg-secondary"
+            };
+
+            <article class="dm-card p-4">
+                <div class="row g-3 align-items-start">
+                    <div class="col-lg-3">
+                        <small class="text-muted">Order Number</small>
+                        <h4 class="fw-bold mb-1">@order.OrderNumber</h4>
+                        <small class="text-muted">
+                            @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        </small>
+                        <br />
+                        <span class="badge @statusClass mt-2">
+                            @order.Status
+                        </span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <small class="text-muted d-block">Customer</small>
+                        <strong>@order.CustomerName</strong>
+                        <br />
+                        <small>@order.User.Email</small>
+                        <br />
+                        <small>
+                            <i class="bi bi-telephone"></i>
+                            @order.CustomerPhone
+                        </small>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <small class="text-muted d-block">Delivery</small>
+                        <strong>
+                            @order.DeliveryDate.ToString("dd MMM yyyy")
+                        </strong>
+                        <span class="badge bg-light text-success border">
+                            @order.DeliverySlot
+                        </span>
+                        <br />
+                        <small class="text-muted">
+                            @order.DeliveryAddressLine1,
+                            @order.City
+                        </small>
+                        <br />
+                        <small>
+                            @order.Items.Sum(item => item.Quantity) items |
+                            Rs. @order.TotalAmount.ToString("N0")
+                        </small>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <small class="text-muted d-block mb-1">
+                            Payment
+                        </small>
+                        <strong>
+                            @(order.Payment?.Method.ToString() ?? "CashOnDelivery")
+                        </strong>
+                        <span class="badge bg-light text-success border">
+                            @(order.Payment?.Status.ToString() ?? "Pending")
+                        </span>
+
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-controller="Orders"
+                               asp-action="Details"
+                               asp-route-id="@order.Id"
+                               class="btn btn-dm-outline btn-sm flex-grow-1">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                        </div>
+
+                        <form asp-controller="Admin"
+                              asp-action="UpdateOrderStatus"
+                              asp-route-id="@order.Id"
+                              method="post"
+                              class="d-flex gap-2 mt-2">
+                            <select name="status"
+                                    class="form-select form-select-sm"
+                                    aria-label="Order status">
+                                @foreach (var status in Enum.GetValues<DailyMart.Models.OrderStatus>())
+                                {
+                                    <option value="@status"
+                                            selected="@(order.Status == status)">
+                                        @status
+                                    </option>
+                                }
+                            </select>
+
+                            <button type="submit"
+                                    class="btn btn-dm-primary btn-sm flex-shrink-0">
+                                <i class="bi bi-check-lg"></i> Update
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var item in order.Items)
+                    {
+                        <span class="badge bg-light text-dark border">
+                            @item.ProductName
+                            x @item.Quantity
+                            (@item.UnitLabel)
+                        </span>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

@@ -1,0 +1,169 @@
+﻿@model DailyMart.ViewModels.AdminCustomerListViewModel
+
+@{
+    ViewData["Title"] = "Manage Customers";
+}
+
+<div class="mb-4">
+    <span class="badge bg-success mb-2">
+        <i class="bi bi-people"></i> Customer Management
+    </span>
+    <h1 class="section-title mb-1">Customers</h1>
+    <p class="text-muted mb-0">
+        View customer accounts, order history, spending, and lock status.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="dm-card p-3 mb-4">
+    <form asp-controller="Admin"
+          asp-action="Customers"
+          method="get"
+          class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label fw-semibold" for="search">
+                Search Customer
+            </label>
+            <div class="input-group">
+                <input id="search"
+                       name="search"
+                       value="@Model.Search"
+                       class="form-control"
+                       placeholder="Name, email, or phone number" />
+                <button class="btn btn-success" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dm-primary flex-grow-1">
+                <i class="bi bi-funnel"></i> Search
+            </button>
+            <a asp-controller="Admin"
+               asp-action="Customers"
+               class="btn btn-outline-secondary rounded-pill">
+                Clear
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="dm-card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Joined</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Last Order</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Customers.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            No customers found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold"
+                                          style="width: 40px; height: 40px;">
+                                        @customer.FullName[..1].ToUpperInvariant()
+                                    </span>
+                                    <div>
+                                        <strong>@customer.FullName</strong>
+                                        <br />
+                                        <span class="badge @(customer.IsAdmin
+                                                            ? "bg-success"
+                                                            : "bg-primary")">
+                                            @(customer.IsAdmin ? "Admin" : "Customer")
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                @customer.Email
+                                <br />
+                                <small class="text-muted">
+                                    @(customer.PhoneNumber ?? "No phone")
+                                </small>
+                            </td>
+
+                            <td>
+                                @customer.CreatedAt.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-success border">
+                                    @customer.OrderCount
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="text-success">
+                                    Rs. @customer.TotalSpent.ToString("N0")
+                                </strong>
+                            </td>
+
+                            <td>
+                                @(customer.LastOrderAt?.ToString("dd MMM yyyy") ??
+                                  "No orders")
+                            </td>
+
+                            <td>
+                                <span class="badge @(customer.IsLockedOut
+                                                    ? "bg-danger"
+                                                    : "bg-success")">
+                                    @(customer.IsLockedOut ? "Locked" : "Active")
+                                </span>
+                            </td>
+
+                            <td class="text-end">
+                                @if (!customer.IsAdmin)
+                                {
+                                    <form asp-controller="Admin"
+                                          asp-action="ToggleCustomerLock"
+                                          asp-route-id="@customer.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Change this customer account lock status?');">
+                                        <button type="submit"
+                                                class="btn btn-sm @(customer.IsLockedOut
+                                                                    ? "btn-outline-success"
+                                                                    : "btn-outline-danger") rounded-pill">
+                                            <i class="bi @(customer.IsLockedOut
+                                                          ? "bi-unlock"
+                                                          : "bi-lock")"></i>
+                                            @(customer.IsLockedOut ? "Unlock" : "Lock")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">
+                                        Protected
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

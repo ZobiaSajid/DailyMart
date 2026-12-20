@@ -1,0 +1,108 @@
+﻿@model DailyMart.ViewModels.AdminCategoryListViewModel
+
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="badge bg-success mb-2">
+            <i class="bi bi-grid"></i> Grocery Categories
+        </span>
+        <h1 class="section-title mb-1">Manage Categories</h1>
+        <p class="text-muted mb-0">
+            Create and update grocery categories with images and icons.
+        </p>
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="CreateCategory"
+       class="btn btn-dm-orange">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="row g-4">
+    @foreach (var category in Model.Categories)
+    {
+        var productCount = Model.ProductCounts
+            .GetValueOrDefault(category.Id, 0);
+
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <article class="dm-card overflow-hidden h-100">
+                @if (!string.IsNullOrWhiteSpace(category.ImageUrl))
+                {
+                    <img src="@category.ImageUrl"
+                         alt="@category.Name"
+                         class="w-100"
+                         style="height: 180px; object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="d-flex align-items-center justify-content-center bg-light"
+                         style="height: 180px;">
+                        <i class="@(category.IconClass ?? "bi bi-basket") display-3 text-success"></i>
+                    </div>
+                }
+
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h4 class="fw-bold mb-1">@category.Name</h4>
+                            <small class="text-muted">@category.Slug</small>
+                        </div>
+
+                        <span class="badge @(category.IsActive
+                                            ? "bg-success"
+                                            : "bg-secondary")">
+                            @(category.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </div>
+
+                    <p class="text-muted small mt-2">
+                        @category.Description
+                    </p>
+
+                    <div class="d-flex justify-content-between small mb-3">
+                        <span>
+                            <i class="bi bi-basket3"></i>
+                            @productCount products
+                        </span>
+                        <span>
+                            Order: @category.DisplayOrder
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a asp-controller="Shop"
+                           asp-action="Index"
+                           asp-route-category="@category.Slug"
+                           class="btn btn-outline-success rounded-pill">
+                            <i class="bi bi-eye"></i>
+                        </a>
+
+                        <a asp-controller="Admin"
+                           asp-action="EditCategory"
+                           asp-route-id="@category.Id"
+                           class="btn btn-dm-primary flex-grow-1">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+
+                        <form asp-controller="Admin"
+                              asp-action="DeleteCategory"
+                              asp-route-id="@category.Id"
+                              method="post"
+                              onsubmit="return confirm('Delete this category?');">
+                            <button type="submit"
+                                    class="btn btn-outline-danger rounded-pill">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+</section>

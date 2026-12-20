@@ -1,0 +1,367 @@
+﻿@model DailyMart.ViewModels.ProductFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product";
+}
+
+<div class="mb-4">
+    <span class="badge bg-success mb-2">
+        <i class="bi bi-basket3"></i> Product Management
+    </span>
+    <h1 class="section-title mb-1">
+        @(isEdit ? "Edit Product" : "Add Product")
+    </h1>
+    <p class="text-muted mb-0">
+        Enter grocery details, unit, freshness, expiry, stock,
+        and product image.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<form asp-controller="Admin"
+      asp-action="@(isEdit ? "EditProduct" : "CreateProduct")"
+      method="post"
+      enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger rounded-4"
+         role="alert"></div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <section class="dm-card p-4 mb-4">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-info-circle text-success"></i>
+                    Basic Information
+                </h3>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Example: Fresh Bananas" />
+                        <span asp-validation-for="Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Sku"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Sku"
+                               class="form-control"
+                               placeholder="Example: DM-FRU-010" />
+                        <span asp-validation-for="Sku"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Brand"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Brand"
+                               class="form-control"
+                               placeholder="Brand name" />
+                        <span asp-validation-for="Brand"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="CategoryId"
+                                asp-items="Model.Categories"
+                                class="form-select">
+                            <option value="">Select category</option>
+                        </select>
+                        <span asp-validation-for="CategoryId"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ShortDescription"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="ShortDescription"
+                               class="form-control"
+                               placeholder="Short product summary" />
+                        <span asp-validation-for="ShortDescription"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description"
+                               class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Complete product description"></textarea>
+                        <span asp-validation-for="Description"
+                              class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="dm-card p-4 mb-4">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-box-seam text-success"></i>
+                    Grocery Details
+                </h3>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Unit"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="Unit"
+                                asp-items="Html.GetEnumSelectList<DailyMart.Models.ProductUnit>()"
+                                class="form-select"></select>
+                        <span asp-validation-for="Unit"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="UnitValue"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="UnitValue"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               class="form-control" />
+                        <span asp-validation-for="UnitValue"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PackSize"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="PackSize"
+                               class="form-control"
+                               placeholder="Example: 1 dozen pack" />
+                        <span asp-validation-for="PackSize"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Freshness"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="Freshness"
+                                asp-items="Html.GetEnumSelectList<DailyMart.Models.FreshnessType>()"
+                                class="form-select"></select>
+                        <span asp-validation-for="Freshness"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ExpiryDate"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="ExpiryDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="ExpiryDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="StorageInstructions"
+                               class="form-label fw-semibold"></label>
+                        <textarea asp-for="StorageInstructions"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Example: Keep refrigerated"></textarea>
+                        <span asp-validation-for="StorageInstructions"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="NutritionInformation"
+                               class="form-label fw-semibold"></label>
+                        <textarea asp-for="NutritionInformation"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Energy, protein, carbohydrates, etc."></textarea>
+                        <span asp-validation-for="NutritionInformation"
+                              class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="dm-card p-4">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-image text-success"></i>
+                    Product Image
+                </h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Name"
+                         class="img-fluid rounded-4 mb-3"
+                         style="max-height: 280px; width: 100%; object-fit: cover;" />
+                }
+
+                <div class="mb-3">
+                    <label asp-for="ImageFile"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ImageFile"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control" />
+                    <div class="form-text">
+                        Choose File: JPG, JPEG, PNG, or WEBP. Maximum 5 MB.
+                    </div>
+                    <span asp-validation-for="ImageFile"
+                          class="text-danger small"></span>
+                </div>
+
+                <div>
+                    <label asp-for="ImageUrl"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ImageUrl"
+                           class="form-control"
+                           placeholder="Or paste an image URL" />
+                    <span asp-validation-for="ImageUrl"
+                          class="text-danger small"></span>
+                </div>
+            </section>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="dm-card p-4 sticky-top" style="top: 120px;">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-cash-stack text-success"></i>
+                    Price and Stock
+                </h3>
+
+                <div class="mb-3">
+                    <label asp-for="Price"
+                           class="form-label fw-semibold"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">Rs.</span>
+                        <input asp-for="Price"
+                               type="number"
+                               step="0.01"
+                               min="1"
+                               class="form-control" />
+                    </div>
+                    <span asp-validation-for="Price"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DiscountPrice"
+                           class="form-label fw-semibold"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">Rs.</span>
+                        <input asp-for="DiscountPrice"
+                               type="number"
+                               step="0.01"
+                               min="1"
+                               class="form-control" />
+                    </div>
+                    <span asp-validation-for="DiscountPrice"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="StockQuantity"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="StockQuantity"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                    <span asp-validation-for="StockQuantity"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label asp-for="MinimumOrderQuantity"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="MinimumOrderQuantity"
+                               type="number"
+                               min="1"
+                               class="form-control" />
+                        <span asp-validation-for="MinimumOrderQuantity"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="MaximumOrderQuantity"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="MaximumOrderQuantity"
+                               type="number"
+                               min="1"
+                               class="form-control" />
+                        <span asp-validation-for="MaximumOrderQuantity"
+                              class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DealEndsAt"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="DealEndsAt"
+                           type="datetime-local"
+                           class="form-control" />
+                    <span asp-validation-for="DealEndsAt"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid gap-2 mb-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive"
+                               class="form-check-input" />
+                        <label asp-for="IsActive"
+                               class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured"
+                               class="form-check-input" />
+                        <label asp-for="IsFeatured"
+                               class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsDailyDeal"
+                               class="form-check-input" />
+                        <label asp-for="IsDailyDeal"
+                               class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsOrganic"
+                               class="form-check-input" />
+                        <label asp-for="IsOrganic"
+                               class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsLocal"
+                               class="form-check-input" />
+                        <label asp-for="IsLocal"
+                               class="form-check-label"></label>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-dm-primary btn-lg w-100">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Update Product" : "Create Product")
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="Products"
+                   class="btn btn-outline-secondary rounded-pill w-100 mt-2">
+                    Back to Products
+                </a>
+            </section>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

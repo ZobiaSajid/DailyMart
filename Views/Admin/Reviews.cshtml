@@ -1,0 +1,148 @@
+﻿@model DailyMart.ViewModels.AdminReviewListViewModel
+
+@{
+    ViewData["Title"] = "Manage Reviews";
+}
+
+<div class="mb-4">
+    <span class="badge bg-warning text-dark mb-2">
+        <i class="bi bi-star-fill"></i> Review Moderation
+    </span>
+    <h1 class="section-title mb-1">Customer Reviews</h1>
+    <p class="text-muted mb-0">
+        Approve genuine reviews or delete inappropriate reviews.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="dm-card p-3 mb-4">
+    <div class="d-flex gap-2 overflow-auto">
+        <a asp-controller="Admin"
+           asp-action="Reviews"
+           class="btn @(string.IsNullOrWhiteSpace(Model.Status)
+                        ? "btn-dm-primary"
+                        : "btn-dm-outline") flex-shrink-0">
+            All Reviews
+        </a>
+        <a asp-controller="Admin"
+           asp-action="Reviews"
+           asp-route-status="pending"
+           class="btn @(Model.Status == "pending"
+                        ? "btn-dm-primary"
+                        : "btn-dm-outline") flex-shrink-0">
+            Pending Approval
+        </a>
+        <a asp-controller="Admin"
+           asp-action="Reviews"
+           asp-route-status="approved"
+           class="btn @(Model.Status == "approved"
+                        ? "btn-dm-primary"
+                        : "btn-dm-outline") flex-shrink-0">
+            Approved
+        </a>
+    </div>
+</section>
+
+@if (!Model.Reviews.Any())
+{
+    <section class="dm-card p-5 text-center">
+        <i class="bi bi-star display-3 text-warning"></i>
+        <h2 class="fw-bold mt-3">No reviews found</h2>
+        <p class="text-muted">
+            Customer reviews will appear here after delivered orders.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="dm-card p-4">
+                <div class="row g-3 align-items-start">
+                    <div class="col-md-3">
+                        <img src="@(string.IsNullOrWhiteSpace(review.Product.ImageUrl)
+                                    ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80"
+                                    : review.Product.ImageUrl)"
+                             alt="@review.Product.Name"
+                             class="img-fluid rounded-4 w-100"
+                             style="height: 150px; object-fit: cover;" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge @(review.IsApproved
+                                                ? "bg-success"
+                                                : "bg-warning text-dark")">
+                                @(review.IsApproved ? "Approved" : "Pending")
+                            </span>
+                            <span class="badge bg-light text-success border">
+                                @review.Product.Name
+                            </span>
+                        </div>
+
+                        <div class="text-warning mb-1">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= review.Rating
+                                              ? "bi-star-fill"
+                                              : "bi-star")"></i>
+                        }
+                    </div>
+
+                    <small class="text-success d-block mb-2">
+                        <i class="bi bi-leaf-fill"></i>
+                        Freshness rating: @review.FreshnessRating/5
+                    </small>
+
+                    <h4 class="fw-bold">@review.Title</h4>
+                    <p class="text-muted">@review.Comment</p>
+
+                    <small>
+                        By <strong>@review.User.FullName</strong>
+                        on @review.CreatedAt.ToString("dd MMM yyyy")
+                    </small>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Shop"
+                           asp-action="Details"
+                           asp-route-slug="@review.Product.Slug"
+                           class="btn btn-dm-outline">
+                            <i class="bi bi-eye"></i> View Product
+                        </a>
+
+                        @if (!review.IsApproved)
+                        {
+                            <form asp-controller="Admin"
+                                  asp-action="ApproveReview"
+                                  asp-route-id="@review.Id"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-dm-primary w-100">
+                                    <i class="bi bi-check-lg"></i>
+                                    Approve Review
+                                </button>
+                            </form>
+                        }
+
+                        <form asp-controller="Admin"
+                              asp-action="DeleteReview"
+                              asp-route-id="@review.Id"
+                              method="post"
+                              onsubmit="return confirm('Delete this review?');">
+                            <button type="submit"
+                                    class="btn btn-outline-danger rounded-pill w-100">
+                                <i class="bi bi-trash"></i>
+                                Delete Review
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </article>
+    }
+</div>
+}

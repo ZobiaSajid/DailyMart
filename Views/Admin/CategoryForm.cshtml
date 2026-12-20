@@ -1,0 +1,160 @@
+﻿@model DailyMart.ViewModels.CategoryFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Category" : "Add Category";
+}
+
+<div class="mb-4">
+    <span class="badge bg-success mb-2">
+        <i class="bi bi-grid"></i> Category Management
+    </span>
+    <h1 class="section-title mb-1">
+        @(isEdit ? "Edit Category" : "Add Category")
+    </h1>
+    <p class="text-muted mb-0">
+        Enter category name, image, icon, theme color, and display order.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<form asp-controller="Admin"
+      asp-action="@(isEdit ? "EditCategory" : "CreateCategory")"
+      method="post"
+      enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger rounded-4"
+         role="alert"></div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <section class="dm-card p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Example: Fresh Fruits" />
+                        <span asp-validation-for="Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DisplayOrder"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="DisplayOrder"
+                               type="number"
+                               min="0"
+                               class="form-control" />
+                        <span asp-validation-for="DisplayOrder"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description"
+                               class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Category description"></textarea>
+                        <span asp-validation-for="Description"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="IconClass"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="IconClass"
+                               class="form-control"
+                               placeholder="bi bi-apple" />
+                        <div class="form-text">
+                            Example: bi bi-apple, bi bi-cup-straw, bi bi-basket
+                        </div>
+                        <span asp-validation-for="IconClass"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ThemeColor"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="ThemeColor"
+                               type="color"
+                               class="form-control form-control-color w-100" />
+                        <span asp-validation-for="ThemeColor"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive"
+                                   class="form-check-input" />
+                            <label asp-for="IsActive"
+                                   class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="dm-card p-4 sticky-top" style="top: 120px;">
+                <h3 class="fw-bold mb-3">
+                    <i class="bi bi-image text-success"></i>
+                    Category Image
+                </h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Name"
+                         class="img-fluid rounded-4 mb-3"
+                         style="height: 220px; width: 100%; object-fit: cover;" />
+                }
+
+                <div class="mb-3">
+                    <label asp-for="ImageFile"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ImageFile"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control" />
+                    <div class="form-text">
+                        Choose File: JPG, JPEG, PNG, or WEBP. Maximum 5 MB.
+                    </div>
+                    <span asp-validation-for="ImageFile"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ImageUrl"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ImageUrl"
+                           class="form-control"
+                           placeholder="Or paste an image URL" />
+                    <span asp-validation-for="ImageUrl"
+                          class="text-danger small"></span>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-dm-primary btn-lg w-100">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Update Category" : "Create Category")
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="Categories"
+                   class="btn btn-outline-secondary rounded-pill w-100 mt-2">
+                    Back to Categories
+                </a>
+            </section>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
